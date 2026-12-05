@@ -374,9 +374,52 @@ async function sha256(s){
 }
 
 /* ---------- 数据 ---------- */
+/* 静态托管或断网时接口调不到，就用同目录的 data.json 快照顶上。
+   快照由 tools/export_snapshot.py 生成，里面的手机号/生日/学号已经是星号。 */
+function withTimeout(p, ms){
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('接口超时')), ms))]);
+}
+let SNAP = false;
+function snapshotViaScript(){
+  return new Promise(resolve => {
+    const s = document.createElement('script');
+    s.src = './data.js?t=' + Date.now();
+    s.onload = () => resolve(window.__SNAPSHOT || null);
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+}
+async function loadSnapshot(){
+  try {
+    // 先走 data.js（script 加载不受 MIME / 跨域限制），再退回 data.json
+    let j = await snapshotViaScript();
+    if (!j){
+      const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return false;
+      j = await res.json();
+    }
+    db = {
+      members: lmerge(j.members, 'members'), honors: lmerge(j.honors, 'honors'), contests: lmerge(j.contests, 'contests'),
+      reports: [], events: lmerge(j.events, 'events'), money: lmerge(j.money, 'money'),
+      resources: lmerge(j.resources, 'resources'), signups: lmerge(j.signups, 'signups')
+    };
+    SNAP = true; loadError = null;
+    return true;
+  } catch(_) { return false; }
+}
+
+const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const IS_OFFICIAL = /\.app\.workbuddy\.host$/.test(location.hostname);
+// 换成自己的域名 / GitHub Pages 时，接口一定跨域不通，直接读快照，不用等 4 秒
+const FORCE_SNAP = new URLSearchParams(location.search).has('static') || (!IS_LOCAL && !IS_OFFICIAL);
 async function loadAll(){
-  const q = await Promise.all([
-    DB.from('members').select('id,name,sex,sid,dorm,room,account,role,duty,ethnicity,birth,phone,grp').order('id'),
+  if (FORCE_SNAP && await loadSnapshot()) return;
+  let q;
+  try {
+    q = await withTimeout(Promise.all([
+    // 读的是脱敏视图：手机号/生日/学号在数据库里就已经打了星号，
+    // 页面拿不到明文，也拿不到 pwd_hash。
+    DB.from('members_public').select('id,name,sex,sid,dorm,room,account,role,duty,ethnicity,birth,phone,grp').order('id'),
     DB.from('honors').select('id,kind,title,level,date_text,member_id,contest,note,status,by_name,reject_note,photo_has,created_at').order('created_at', { ascending:false }),
     DB.from('contests').select('*').order('created_at'),
     DB.from('reports').select('*').order('created_at', { ascending:false }),
@@ -384,15 +427,24 @@ async function loadAll(){
     DB.from('money').select('*').order('created_at', { ascending:false }),
     DB.from('resources').select('*').order('created_at', { ascending:false }),
     DB.from('signups').select('*').order('created_at', { ascending:false })
-  ]);
+    ]), 4000);
+  } catch(e){
+    // 网络直接断掉时 SDK 会抛异常而不是返回 error：同样回落快照
+    if (await loadSnapshot()) return;
+    loadError = e.message || '网络问题';
+    toast('读取失败：' + loadError);
+    return;
+  }
   const [m,h,c,r,e,mo,re,sg] = q;
   const err = q.find(x => x.error);
+  // 接口不可用（非官方域名 / 断网）→ 回落静态快照，页面照样能看
+  if (err && await loadSnapshot()) return;
   loadError = err ? (err.error.message || '网络问题') : null;
   if (err) { toast('读取失败：' + loadError); }
   db = {
-    members: m.data || [], honors: h.data || [], contests: c.data || [],
-    reports: r.data || [], events: e.data || [], money: mo.data || [], resources: re.data || [],
-    signups: sg.data || []
+    members: lmerge(m.data, 'members'), honors: lmerge(h.data, 'honors'), contests: lmerge(c.data, 'contests'),
+    reports: lmerge(r.data, 'reports'), events: lmerge(e.data, 'events'), money: lmerge(mo.data, 'money'),
+    resources: lmerge(re.data, 'resources'), signups: lmerge(sg.data, 'signups')
   };
 }
 
@@ -404,27 +456,61 @@ function canWrite(table){
   return true;
 }
 
+/* ---------- 本机改动 ----------
+   纯前端没有可写后端。所有录入都存在这台设备的浏览器本地：
+   按顺序记一条日志（新增/修改/删除），读数据时叠到云端只读数据上。
+   换设备、换浏览器、清缓存就看不到——这是「纯展示」定位的代价。 */
+function lkey(){ return 'cp_local_v1:' + ((me && me.id) || 'anon'); }
+function lread(){
+  try { const a = JSON.parse(localStorage.getItem(lkey()) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(_) { return []; }
+}
+function lsave(log){
+  try { localStorage.setItem(lkey(), JSON.stringify(log)); }
+  catch(_) { toast('本机存储满了：先去设置里清除一些改动'); }
+}
+function ladd(op){
+  const log = lread();
+  log.push({ seq: Date.now() + Math.random(), at: new Date().toISOString(), by: (me && me.name) || '', ...op });
+  lsave(log);
+}
+function lcount(){ return lread().length; }
+function lclear(){ try { localStorage.removeItem(lkey()); } catch(_) {} }
+function lid(){ return 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function lmerge(rows, table){
+  const out = (rows || []).map(r => ({ ...r }));
+  for (const op of lread()){
+    if (op.table !== table) continue;
+    if (op.op === 'insert') out.push({ ...op.row });
+    else if (op.op === 'update'){ const t = out.find(x => x.id === op.id); if (t) Object.assign(t, op.patch); }
+    else if (op.op === 'delete'){ const i = out.findIndex(x => x.id === op.id); if (i >= 0) out.splice(i, 1); }
+  }
+  return out;
+}
+
 async function insert(table, row){
   if (!canWrite(table)) return false;
-  const { error } = await DB.from(table).insert(row);
-  if (error){ toast('保存失败：' + error.message); return false; }
+  const r = { ...row };
+  if (!r.id) r.id = lid();
+  if (!r.created_at) r.created_at = new Date().toISOString();
+  ladd({ table, op:'insert', id: r.id, row: r });
+  toast('已存到本机（只有这台设备能看到）');
   return true;
 }
 async function remove(table, id){
   if (!canWrite(table)) return false;
   if (table === 'honors' && !isAdmin()){ toast('只有管理员能删除记录'); return false; }
-  const { error } = await DB.from(table).delete().eq('id', id);
-  if (error){ toast('删除失败：' + error.message); return false; }
+  ladd({ table, op:'delete', id });
+  toast('已从本机移除（只有这台设备生效）');
   return true;
 }
 async function patch(table, id, obj){
   if (!me){ toast('请先登录'); return false; }
+  if (table === 'members' && 'pwd_hash' in obj){ toast('密码请在「改密码」里改'); return false; }
   if (table === 'members' && 'role' in obj && !isAdmin()){ toast('只有管理员能改权限'); return false; }
-  // 密码只能改自己的；管理员可以「重置」同学的密码（清空=回到学号后六位初始态）
-  if (table === 'members' && 'pwd_hash' in obj && id !== me.id && !isAdmin()){ toast('只能改自己的密码'); return false; }
   if (table === 'honors' && !isAdmin()){ toast('只有管理员能审核'); return false; }
-  const { error } = await DB.from(table).update(obj).eq('id', id);
-  if (error){ toast('更新失败：' + error.message); return false; }
+  ladd({ table, op:'update', id, patch: obj });
+  toast('已改在本机（只有这台设备生效）');
   return true;
 }
 
@@ -519,7 +605,7 @@ function viewLogin(msg, canRetry){
       <button class="lgback" data-act="backCover">← 换一个入口</button>
       <div class="lgmark"><span class="dot"></span><b>26 电 1 · 班级中枢</b><span>v1.3</span></div>
       <h1>管理端登录</h1>
-      <p class="tip">这里只给<b>团支书、班长、学委</b>三个人用。账号是学号，初始密码是学号后六位。</p>
+      <p class="tip">${SNAP ? '当前是<b>静态展示版</b>：只核对学号在名单里，不校验密码，也不能改密码。' : '这里只给<b>团支书、班长、学委</b>三个人用。账号是学号，初始密码是学号后六位。'}</p>
       <div class="field"><label>账号</label><input id="acc" autocomplete="username" placeholder="3126009929" /></div>
       <div class="field"><label>密码</label><input id="pwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>
       <button class="btn primary" style="width:100%;margin-top:6px" data-act="doLogin">进入</button>
@@ -538,39 +624,42 @@ async function doLogin(){
   errBox.textContent = '';
   if (!acc || !pwd){ errBox.textContent = '账号和密码都要填'; return; }
 
-  // 只取这一个账号的行，不把全班 27 人的密码哈希拉进页面
-  const r = await DB.from('members').select('id,name,sex,sid,dorm,room,account,role,duty,pwd_hash').eq('account', acc).limit(1);
-  const m = (r.data && r.data[0]) || null;
-  if (!m){ errBox.textContent = '名单里没有这个账号'; return; }
-
-  // 管理端只给三位管理者：团支书、班长、学委。其他同学即使有账号也进不来。
-  if (m.role !== 'admin'){
-    errBox.textContent = '管理端只对团支书、班长、学委开放。你去「班级名片」用这个账号就行。';
-    return;
-  }
-
   const btn = document.querySelector('[data-act="doLogin"]');
   btn.disabled = true;
   try {
-    if (!m.pwd_hash){
-      // 没设过密码：只校验初始密码。校验通过后必须立刻设新密码——
-      // 否则「学号后六位」这个全班都知道的规则，等于谁都能登录谁的账号。
-      const def = m.sid ? m.sid.slice(-6) : '000000';
-      if (pwd !== def){ errBox.textContent = '密码不对'; return; }
-    } else {
-      const h = await sha256(pwd);
-      if (h !== m.pwd_hash){ errBox.textContent = '密码不对'; return; }
-    }
-    // 封面是秒开的，数据可能还在路上；进管理端前确保数据就绪
+    // 先把数据弄到手：接口可用就读云端，不可用就回落 data.json
     if (!db.members.length){
       await loadAll();
       if (loadError){ errBox.textContent = '数据没读到：' + loadError + '，稍后再试'; return; }
     }
+
+    let m = null;
+    if (SNAP){
+      // 静态展示版：只核对「学号在不在名单里」——比对账号指纹，不校验密码
+      const h = await sha256(acc);
+      const row = (db.members || []).find(x => x.account_hash === h);
+      if (row) m = { ...row, has_pwd: true };
+    } else {
+      // 密码校验放在数据库里：页面拿不到 pwd_hash，也没法改 JS 绕过规则
+      const h = await sha256(pwd);
+      const r = await DB.rpc('login_check', { p_acc: acc, p_hash: h });
+      if (r.error){ errBox.textContent = '登录服务暂时不可用：' + r.error.message; return; }
+      m = (r.data && r.data[0]) || null;
+    }
+    // 账号不存在和密码错误用同一句话，免得被人拿来试出谁的学号在名单里
+    if (!m){ errBox.textContent = '账号或密码不对'; return; }
+
+    // 管理端只给三位管理者：团支书、班长、学委。其他同学即使有账号也进不来。
+    if (m.role !== 'admin'){
+      errBox.textContent = '管理端只对团支书、班长、学委开放。你去「班级名片」用这个账号就行。';
+      return;
+    }
+
     me = m;
     sessionStorage.setItem('cp_me', m.id);
     ui.page = 'dash';
     render();
-    if (!m.pwd_hash) openModal({ type:'setpwd', title:'先改掉初始密码' });
+    if (!m.has_pwd && !SNAP) openModal({ type:'setpwd', title:'先改掉初始密码', oldPwd: pwd });
   } catch(e){
     errBox.textContent = '登录失败：' + (e.message || '网络问题');
   } finally {
@@ -963,12 +1052,22 @@ function pageSettings(){
   ${noSid.length ? `<div class="banner" style="background:var(--red-soft);border-color:#f0c9c4;color:#8f2a1e"><b>有 ${noSid.length} 人缺学号：</b>${noSid.map(m => esc(m.name)).join('、')}。账号暂时用姓名，初始密码 000000。补学号后我在后台改。</div>` : ''}
 
   <div class="card">
-    <h2>改密码</h2><div class="csub">初始密码是学号后六位，建议第一次登录就换掉</div>
+    <h2>改密码</h2><div class="csub">数据库里只存哈希，忘了只能重置——所以自己记牢</div>
+    <div class="field"><label>现在的密码</label><input id="op0" type="password" placeholder="先确认是你本人" /></div>
     <div class="two">
       <div class="field"><label>新密码</label><input id="np1" type="password" placeholder="至少 6 位" /></div>
       <div class="field"><label>再输一次</label><input id="np2" type="password" /></div>
     </div>
     <button class="btn primary" data-act="changePwd">保存新密码</button>
+  </div>
+
+  <div class="card">
+    <h2>本机改动 <span class="tag">${lcount()} 条</span></h2>
+    <div class="csub">纯前端没有服务器：你录入的报名、荣誉、台账只存在<b>这台设备</b>，别人看不到。要进班级公共数据，导出来交给管理员录入。</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" data-act="exportLocal">⇩ 导出改动</button>
+      <button class="btn" data-act="clearLocal">清空本机改动</button>
+    </div>
   </div>
 
   <div class="card">
@@ -1163,14 +1262,20 @@ async function submitModal(kind){
     const errBox = $('#spErr');
     if (a.length < 6){ if (errBox) errBox.textContent = '至少 6 位'; return; }
     if (a !== b){ if (errBox) errBox.textContent = '两次输入不一致'; return; }
-    const h = await sha256(a);
-    if (await patch('members', me.id, { pwd_hash: h })){
-      me = memberById(me.id);
-      closeModal(true);
-      await loadAll();
-      renderPage();
-      toast('密码已设置');
-    }
+    const oldPwd = (m.oldPwd || '').trim();
+    if (!oldPwd){ if (errBox) errBox.textContent = '原密码丢了，退出重新登录一次'; return; }
+    const res = await DB.rpc('set_pwd', {
+      p_id: me.id,
+      p_old_hash: await sha256(oldPwd),
+      p_new_hash: await sha256(a)
+    });
+    if (res.error){ if (errBox) errBox.textContent = '保存失败：' + res.error.message; return; }
+    if (res.data !== true){ if (errBox) errBox.textContent = '原密码不对，退出重新登录一次'; return; }
+    me.has_pwd = true;
+    closeModal(true);
+    await loadAll();
+    renderPage();
+    toast('密码已设置，下次用新密码登录');
     return;
   }
   if (kind === 'reject'){
@@ -1279,12 +1384,10 @@ document.addEventListener('click', async function(e){
   }
   else if (act === 'openMember') openModal({ type:'member', title:'成员档案', id: el.dataset.id });
   else if (act === 'resetPwd'){
-    const id = el.dataset.id, nm = el.dataset.name;
-    if (id === me.id){ toast('改自己的密码请去「设置」页'); return; }
-    if (!confirm(`确定重置 ${nm} 的密码？\n\n重置后他用「学号后六位」登录，登录时必须设新密码。`)) return;
-    if (await patch('members', id, { pwd_hash: null })){
-      toast(`已重置 ${nm} 的密码，让他用学号后六位登录`);
-    }
+    const nm = el.dataset.name || '这位同学';
+    // 网页端不再能改别人的密码：纯前端没法证明「你是管理员」，
+    // 这条写操作已经从数据库权限里收回，只能由管理员在后台清空 pwd_hash。
+    toast(`网页端已关闭重置。${nm} 忘了密码，请在数据库后台清空他的 pwd_hash`);
   }
   else if (act === 'openContest') openModal({ type:'contest', title:'添加赛事' });
   else if (act === 'openReport') openModal({ type:'report', title:'写一期月报' });
@@ -1338,11 +1441,48 @@ document.addEventListener('click', async function(e){
   else if (act === 'delResource'){ if (confirm('删掉这条资源？') && await remove('resources', el.dataset.id)){ await loadAll(); renderPage(); } }
   else if (act === 'exportCSV') exportCSV();
   else if (act === 'changePwd'){
+    if (SNAP){ toast('静态展示版不能改密码，请到官方链接改'); return; }
+    const o = ($('#op0') ? $('#op0').value : '').trim();
     const a = ($('#np1').value || '').trim(), b = ($('#np2').value || '').trim();
-    if (a.length < 6){ toast('至少 6 位'); return; }
+    if (!o){ toast('先填现在的密码'); return; }
+    if (a.length < 6){ toast('新密码至少 6 位'); return; }
     if (a !== b){ toast('两次输入不一致'); return; }
-    const h = await sha256(a);
-    if (await patch('members', me.id, { pwd_hash: h })){ me.pwd_hash = h; await loadAll(); me = memberById(me.id); toast('密码已改'); render(); }
+    const res = await DB.rpc('set_pwd', {
+      p_id: me.id,
+      p_old_hash: await sha256(o),
+      p_new_hash: await sha256(a)
+    });
+    if (res.error){ toast('改密码失败：' + res.error.message); return; }
+    if (res.data !== true){ toast('现在的密码不对'); return; }
+    me.has_pwd = true;
+    toast('密码已改，下次用新密码登录');
+  }
+  else if (act === 'exportLocal'){
+    const log = lread();
+    if (!log.length){ toast('还没有本机改动'); return; }
+    const label = { insert:'新增', update:'修改', delete:'删除' };
+    const lines = log.map((op, i) => {
+      const r = op.row || op.patch || {};
+      const name = r.title || r.name || r.desc_text || op.id;
+      return `${i + 1}. [${label[op.op] || op.op}] ${op.table} · ${name} · ${op.by || ''} · ${(op.at || '').slice(0, 16).replace('T', ' ')}`;
+    });
+    const txt = '班级数字工作站 · 本机改动清单\n' +
+      '（这些只存在我这台设备，麻烦帮我录进班级公共数据）\n\n' +
+      lines.join('\n') + '\n\n--- 原始数据（导入用）---\n' + JSON.stringify(log, null, 1);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+    a.download = `本机改动-${today().replace(/-/g, '')}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(a.href);
+    toast('已导出，把文件发给管理员就能录进公共数据');
+  }
+  else if (act === 'clearLocal'){
+    if (!lcount()){ toast('本来就没有本机改动'); return; }
+    if (!confirm(`清空本机 ${lcount()} 条改动？\n\n清完回到云端原始数据，本机录入的内容找不回来了。`)) return;
+    lclear();
+    await loadAll();
+    renderPage();
+    toast('本机改动已清空');
   }
 });
 
