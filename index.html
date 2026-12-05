@@ -255,19 +255,45 @@ tbody tr:hover{background:#fbfbfa}
 <div id="app"></div>
 <div id="toast"></div>
 
-<script src="./vendor/workbuddy-cloud-sdk.js"></script>
+<script>
+/* 静态托管（GitHub Pages / 自有域名 / 双击打开）没有可用的后端接口，
+   就不要再白拉 71KB 的云 SDK；只有本地调试和官方域才加载。
+   document.write 是同步的：主脚本执行时 SDK 要么已就绪，要么明确没加载。 */
+(function(){
+  var h = location.hostname;
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
+  var official = /\.app\.workbuddy\.host$/.test(h);
+  window.__WANT_API__ = location.search.indexOf('static') < 0 && (local || official);
+  if (window.__WANT_API__) document.write('<script src="./vendor/workbuddy-cloud-sdk.js"><\/script>');
+})();
+</script>
 <script>
 /* ============================================================
    26 电 1 · 班级中枢
    数据存云端，27 人一人一号（账号=学号），非本班无账号进不来。
+   静态版没有后端：下面这个哑客户端让所有查询失败，上层统一回落快照。
    ============================================================ */
 
-const cloud = WorkBuddyCloud.createWorkBuddyCloud({
-  endpoint: 'https://class-portal-18413.app.workbuddy.host',
-  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-  publishableKey: 'wbpk_q3LGNLbB9BhPCaQotqycSE_io2F3W1ZJSZEImkFH4XcTnQMUvy4CKs0'
-});
-const DB = cloud.database;
+function deadQ(){
+  const err = { message: '静态版没有接口' };
+  const done = () => Promise.resolve({ data: [], error: err });
+  const q = {
+    select(){ return q; }, eq(){ return q; }, neq(){ return q; }, limit(){ return q; },
+    order(){ return q; }, single(){ return q; }, maybeSingle(){ return q; },
+    insert(){ return done(); }, update(){ return done(); }, upsert(){ return done(); }, delete(){ return done(); },
+    then(a, b){ return done().then(a, b); }, catch(f){ return done().catch(f); }
+  };
+  return q;
+}
+
+const cloud = (window.__WANT_API__ && typeof WorkBuddyCloud !== 'undefined')
+  ? WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: 'https://class-portal-18413.app.workbuddy.host',
+      oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+      publishableKey: 'wbpk_q3LGNLbB9BhPCaQotqycSE_io2F3W1ZJSZEImkFH4XcTnQMUvy4CKs0'
+    })
+  : null;
+const DB = cloud ? cloud.database : { from: () => deadQ(), rpc: () => Promise.resolve({ data: null, error: { message: '静态版没有接口' } }) };
 
 const LEVELS = ['国家级','省级','校级','院级'];
 const KINDS  = { collective:'集体荣誉', personal:'个人荣誉', achievement:'成果' };

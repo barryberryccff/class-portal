@@ -545,7 +545,17 @@ footer .r a:hover{color:var(--ink)}
 
 <div id="modalWrap"></div>
 
-<script src="./vendor/workbuddy-cloud-sdk.js"></script>
+<script>
+/* 静态托管（GitHub Pages / 自有域名 / 双击打开）没有可用的后端接口，
+   就不要再白拉 71KB 的云 SDK；只有本地调试和官方域才加载。 */
+(function(){
+  var h = location.hostname;
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
+  var official = /\.app\.workbuddy\.host$/.test(h);
+  window.__WANT_API__ = location.search.indexOf('static') < 0 && (local || official);
+  if (window.__WANT_API__) document.write('<script src="./vendor/workbuddy-cloud-sdk.js"><\/script>');
+})();
+</script>
 <script>
 /* ============================================================
    26 电气 1 班 · 班级名片（对外展示页 / 同学视图）
@@ -555,14 +565,29 @@ footer .r a:hover{color:var(--ink)}
            账号必须命中班级花名册，所以名单外的人没有入口。
    已登录：荣誉墙、竞赛日历、我的荣誉、班级数据、资源库。
    隐私红线：不出现学号、手机号、宿舍门牌、成绩、心理记录。
+   静态版没有后端：下面的哑客户端让查询一律失败，上层统一回落快照。
    ============================================================ */
 
-const cloud = WorkBuddyCloud.createWorkBuddyCloud({
-  endpoint: 'https://class-portal-18413.app.workbuddy.host',
-  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-  publishableKey: 'wbpk_q3LGNLbB9BhPCaQotqycSE_io2F3W1ZJSZEImkFH4XcTnQMUvy4CKs0'
-});
-const DB = cloud.database;
+function deadQ(){
+  const err = { message: '静态版没有接口' };
+  const done = () => Promise.resolve({ data: [], error: err });
+  const q = {
+    select(){ return q; }, eq(){ return q; }, neq(){ return q; }, limit(){ return q; },
+    order(){ return q; }, single(){ return q; }, maybeSingle(){ return q; },
+    insert(){ return done(); }, update(){ return done(); }, upsert(){ return done(); }, delete(){ return done(); },
+    then(a, b){ return done().then(a, b); }, catch(f){ return done().catch(f); }
+  };
+  return q;
+}
+
+const cloud = (window.__WANT_API__ && typeof WorkBuddyCloud !== 'undefined')
+  ? WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: 'https://class-portal-18413.app.workbuddy.host',
+      oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+      publishableKey: 'wbpk_q3LGNLbB9BhPCaQotqycSE_io2F3W1ZJSZEImkFH4XcTnQMUvy4CKs0'
+    })
+  : null;
+const DB = cloud ? cloud.database : { from: () => deadQ(), rpc: () => Promise.resolve({ data: null, error: { message: '静态版没有接口' } }) };
 
 const KIND_LABEL = { collective:'集体荣誉', personal:'个人荣誉', achievement:'成果' };
 const LEVELS = ['国家级','省级','校级','院级'];
