@@ -1,6 +1,6 @@
 /* 自动生成，请勿手改。重新生成：python tools/export_snapshot.py */
 window.__SNAPSHOT = {
- "generated_at": "2026-12-06T01:21:11+08:00",
+ "generated_at": "2026-12-06T02:24:47+08:00",
  "members": [
   {
    "id": "m02",
@@ -15,8 +15,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "157****6066",
-   "grp": 1,
-   "account_hash": "30284aa8701293123da60b06268fd11368989c8f6da906f0e3d0f9b5b67bc8a7"
+   "grp": 1
   },
   {
    "id": "m03",
@@ -31,8 +30,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "189****0021",
-   "grp": 1,
-   "account_hash": "855c912bc040e0e375bbd4fde9cb396deb8883791134701b70216685f3800847"
+   "grp": 1
   },
   {
    "id": "m04",
@@ -47,8 +45,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "158****5367",
-   "grp": 1,
-   "account_hash": "1179a97165e9c7e84072d15fce12db3f8e52cf0d8633a655b4b7b2b8d24c58fd"
+   "grp": 1
   },
   {
    "id": "m05",
@@ -63,8 +60,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "132****7258",
-   "grp": 1,
-   "account_hash": "d5ed0cefcae20a4671f46a43ce41287202da792d0c187c4d3a0c76b7bfab1ae0"
+   "grp": 1
   },
   {
    "id": "m06",
@@ -79,8 +75,7 @@ window.__SNAPSHOT = {
    "ethnicity": "满族",
    "birth": "2007-**-**",
    "phone": "185****9706",
-   "grp": 2,
-   "account_hash": "f2ecf193d929cfb9ea06948d0b4db43f95dbce376ecd3de4d2dbb32f4d529f41"
+   "grp": 2
   },
   {
    "id": "m07",
@@ -95,8 +90,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "173****1642",
-   "grp": 2,
-   "account_hash": "b1fc7d8da0fb22506ae6d51cbaf4019d85b7f32f85af2a7032291a9d53d7f1ec"
+   "grp": 2
   },
   {
    "id": "m08",
@@ -111,8 +105,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "134****7545",
-   "grp": 5,
-   "account_hash": "b41a6da69273c2f7ddeee212aae56f23cbd44220fddedef605c872655be560e1"
+   "grp": 5
   },
   {
    "id": "m09",
@@ -127,8 +120,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "185****6662",
-   "grp": 5,
-   "account_hash": "4b3677931a491c452236f60ff92fba7ea6bc98cc904e18c568b27004b8f197ff"
+   "grp": 5
   },
   {
    "id": "m10",
@@ -143,8 +135,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "192****6821",
-   "grp": 5,
-   "account_hash": "6dbc0ffb2276ad12f08f616435e68ade5f6fb18cb69736d3e4e78e42e0b60f51"
+   "grp": 5
   },
   {
    "id": "m11",
@@ -159,8 +150,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "188****7839",
-   "grp": 7,
-   "account_hash": "4f9bdfc96597e85f420ec7e999c4133173fb30bfb7d702cde0dca458c9ef0c39"
+   "grp": 7
   },
   {
    "id": "m12",
@@ -175,8 +165,7 @@ window.__SNAPSHOT = {
    "ethnicity": "畲族",
    "birth": "2008-**-**",
    "phone": "139****0525",
-   "grp": 8,
-   "account_hash": "0f9004dd98f621361ef2df8bd98ef279170a77fa0a07ade02e1533cab18c047e"
+   "grp": 8
   },
   {
    "id": "m13",
@@ -191,8 +180,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "134****6749",
-   "grp": 6,
-   "account_hash": "703765f5c530d45230dd5b18e92bd0b3bac8dcf0ac812ae4a6f3c6ed339ed6a8"
+   "grp": 6
   },
   {
    "id": "m14",
@@ -207,8 +195,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "137****2930",
-   "grp": 6,
-   "account_hash": "bbafffeef63425949bb9e83d26fd26b042881ebc5267f7521f8fed1afb163ad0"
+   "grp": 6
   },
   {
    "id": "m15",
@@ -223,8 +210,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "130****1020",
-   "grp": 6,
-   "account_hash": "25eba2e94bd272f624521ea08061300d3e1726dc3da41997bbc107d8914f7bec"
+   "grp": 6
   },
   {
    "id": "m16",
@@ -239,8 +225,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "135****8710",
-   "grp": 7,
-   "account_hash": "e6d6de7ba0f300837667acbf939172dc03641cd0359e69041341b26a124c9e52"
+   "grp": 7
   },
   {
    "id": "m17",
@@ -255,8 +240,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "136****2163",
-   "grp": 7,
-   "account_hash": "fa7957c8ccc7778da3fd4723bca111a273427b7c29c0bcfc3b0404b898bf656c"
+   "grp": 7
   },
   {
    "id": "m18",
@@ -271,8 +255,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "147****6316",
-   "grp": 3,
-   "account_hash": "6c0dd7d2ab954fddcae512a927ec8a101804fb393ce3e99b057eaf75dccc4f9d"
+   "grp": 3
   },
   {
    "id": "m19",
@@ -287,8 +270,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "178****7630",
-   "grp": 3,
-   "account_hash": "1bef73cc7eef348272f15eff1e826fe8dfdd4ae893b51f431d3237da7f5f0105"
+   "grp": 3
   },
   {
    "id": "m20",
@@ -303,8 +285,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "135****9867",
-   "grp": 3,
-   "account_hash": "bdb45b32a0607ba3317639ae97f2360d88091a2410bf6681d986d9de1af29069"
+   "grp": 3
   },
   {
    "id": "m21",
@@ -319,8 +300,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "198****2907",
-   "grp": 6,
-   "account_hash": "61c03b905e519e3af395b8b3a30d53d98b508732047ea291e545c0548886ed27"
+   "grp": 6
   },
   {
    "id": "m22",
@@ -335,8 +315,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "178****9080",
-   "grp": 4,
-   "account_hash": "c24466d138731a3acc6ed950a18d8b2b31d1a7f5269520709d1fcc8835b0a3e2"
+   "grp": 4
   },
   {
    "id": "m23",
@@ -351,8 +330,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "130****5668",
-   "grp": 8,
-   "account_hash": "74939f2ca968711b6afeb9a36a40ed725cf19fdcfc00bb460b84c8583f1338f1"
+   "grp": 8
   },
   {
    "id": "m24",
@@ -367,8 +345,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "195****8923",
-   "grp": 6,
-   "account_hash": "ca7e8f781f7dc51939d74ed3f02a140796c7679a7c487b1784bf78b8385a541b"
+   "grp": 6
   },
   {
    "id": "m25",
@@ -383,8 +360,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "177****5786",
-   "grp": 7,
-   "account_hash": "8beeb39b15c50b8b7540d2ad45aeed5cc01cd4faf074afbcd7866574ef1d29ce"
+   "grp": 7
   },
   {
    "id": "m26",
@@ -399,8 +375,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2007-**-**",
    "phone": "135****1096",
-   "grp": 4,
-   "account_hash": "8f50b6866b2c0518736d2102c3fb28b9ee839fc57ccf4f04fba65cefb742b6b9"
+   "grp": 4
   },
   {
    "id": "m27",
@@ -415,8 +390,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2009-**-**",
    "phone": "153****2727",
-   "grp": 5,
-   "account_hash": "c9f0140184e75cd9bad9ec782b555751c461b27963fb1bb0dba88b1a7698ccfd"
+   "grp": 5
   },
   {
    "id": "m28",
@@ -431,8 +405,7 @@ window.__SNAPSHOT = {
    "ethnicity": "汉族",
    "birth": "2008-**-**",
    "phone": "136****7252",
-   "grp": 8,
-   "account_hash": "979e9977b7322e74812e03a37dec855fbf83c7357d36bda5a15efe914ee7dc7a"
+   "grp": 8
   }
  ],
  "honors": [

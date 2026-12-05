@@ -766,10 +766,30 @@ async function loadMine(){
 }
 
 /* ---------- 登录墙 ---------- */
+function paintSnapGate(){
+  // 静态版没有后端，也就没有「密码」这回事：只认姓名，别让人以为还要输学号密码
+  if (!SNAP && !FORCE_SNAP) return;
+  const g = $('#gate'); if (!g) return;
+  const tip = g.querySelector('.gtip');
+  if (tip) tip.innerHTML = '这一页是给本班同学用的<b>班级名片</b>。静态版没有服务器，填<b>你的姓名</b>就能进，名单外的名字进不来。';
+  const acc = $('#gAcc');
+  if (acc){
+    const f = acc.closest('.field');
+    const lab = f ? f.querySelector('label') : null;
+    if (lab) lab.textContent = '姓名';
+    acc.placeholder = '王一锐';
+    acc.setAttribute('autocomplete', 'off');
+  }
+  const pf = $('#gPwd') ? $('#gPwd').closest('.field') : null;
+  if (pf) pf.style.display = 'none';
+  const foot = g.querySelector('.gfoot');
+  if (foot) foot.textContent = '静态展示版只能认人、不能设密码；换设备要重新填一次姓名。';
+}
 function showGate(){
   const g = $('#gate'), a = $('#app');
   if (g) g.hidden = false;
   if (a) a.hidden = true;
+  paintSnapGate();
   setTimeout(() => { const el = $('#gAcc'); if (el) el.focus(); }, 60);
 }
 function hideGate(){
@@ -815,17 +835,17 @@ async function doLogin(){
   const pwd = pwdEl ? (pwdEl.value || '').trim() : '';
   const errBox = $('#gErr') || $('#lgErr');
   if (errBox) errBox.textContent = '';
-  if (!acc || !pwd){ if (errBox) errBox.textContent = '账号和密码都要填'; return; }
+  if (!acc || (!SNAP && !pwd)){ if (errBox) errBox.textContent = SNAP ? '先填你的姓名' : '账号和密码都要填'; return; }
 
-  // 接口可用就让数据库校验；静态/断网就回落快照，只核对学号在不在名单里
+  // 接口可用就让数据库校验；静态/断网就回落快照，只核对姓名在不在名单里
   if (!data.members.length){
     try { await load(); }
     catch(e){ if (errBox) errBox.textContent = '数据没读到：' + (e.message || '网络问题'); return; }
   }
   let m = null;
   if (SNAP){
-    const h = await sha256(acc);
-    const row = (data.members || []).find(x => x.account_hash === h);
+    // 静态版只认人：快照里没有任何可反推学号的校验材料，所以姓名对得上就进
+    const row = (data.members || []).find(x => (x.name || '').trim() === acc);
     if (row) m = { ...row, has_pwd: true };
   } else {
     // 密码在数据库里校验：页面既拿不到 pwd_hash，也不自己算「学号后六位」
@@ -835,7 +855,7 @@ async function doLogin(){
     m = (r.data && r.data[0]) || null;
   }
   // 账号不存在和密码错误用同一句话，别让人拿它试名单
-  if (!m){ if (errBox) errBox.textContent = '账号或密码不对'; return; }
+  if (!m){ if (errBox) errBox.textContent = SNAP ? '名单里没有这个姓名，检查一下是不是写错了' : '账号或密码不对'; return; }
 
   const btn = $('#gBtn') || document.querySelector('[data-act="submitModal"][data-kind="login"]');
   if (btn) btn.disabled = true;
@@ -1261,7 +1281,11 @@ function renderModal(){
 
   let body = '';
   if (modal.type === 'login'){
-    body = `
+    body = SNAP ? `
+      <p class="tip">静态展示版没有密码：填<b>你的姓名</b>就能进，名单外的名字进不来。</p>
+      <div class="field"><label>姓名</label><input id="lgAcc" autocomplete="off" placeholder="王一锐" /></div>
+      <div class="err" id="lgErr"></div>`
+    : `
       <p class="tip">账号是学号，初始密码是学号后六位。名单外的人没有入口。</p>
       <div class="field"><label>账号</label><input id="lgAcc" autocomplete="username" placeholder="3126009929" /></div>
       <div class="field"><label>密码</label><input id="lgPwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>
@@ -1331,7 +1355,7 @@ async function submitModal(kind){
   if (kind === 'login'){ await doLogin(); return; }
 
   if (kind === 'setpwd'){
-    if (SNAP){ toast('静态展示版不能改密码，请到官方链接改'); return; }
+    if (SNAP){ toast('静态展示版没有密码，不用改'); return; }
     if (!me){ toast('先登录'); return; }
     const a = ($('#sp1').value || '').trim(), b = ($('#sp2').value || '').trim();
     const errBox = $('#spErr');
@@ -1615,17 +1639,24 @@ function demoData(){
   if (!saved){ showGate(); return; }
 
   try {
-    // 只查这一个账号，确认人还在名单里（读脱敏视图，拿不到密码哈希）
-    const r = await DB.from('members_public').select('id,name,sex,duty,role,account').eq('id', saved).limit(1);
-    let m = (r.data && r.data[0]) || null;
-    if (r.error || !m){
-      // 接口不可用（静态托管 / 断网）：加载 data.json，再从快照里认人
-      await load();
+    let m = null;
+    if (FORCE_SNAP){
+      // 静态版没有接口可问，直接从快照名单里认人（不用等接口超时）
       m = (data.members || []).find(x => x.id === saved) || null;
+    } else {
+      // 只查这一个账号，确认人还在名单里（读脱敏视图，拿不到密码哈希）
+      const r = await DB.from('members_public').select('id,name,sex,duty,role,account').eq('id', saved).limit(1);
+      m = (r.data && r.data[0]) || null;
+      if (r.error || !m){
+        // 接口不可用（静态托管 / 断网）：加载 data.json，再从快照里认人
+        await load();
+        m = (data.members || []).find(x => x.id === saved) || null;
+      }
     }
     if (!m){ sessionStorage.removeItem('cp_show_me'); showGate(); return; }
     me = m;
-    if (!SNAP) await load();
+    // 认人之后必须再读一次：本机改动是按学号存的，还没设 me 时读到的 key 是 anon，会漏掉
+    await load();
     await loadMine();
     hideGate();
     paintAll();

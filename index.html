@@ -585,15 +585,15 @@ function viewCover(){
       <button class="ce main" data-act="pickShow">
         <span class="ce-row"><span class="ce-tag">使用端</span><span class="ce-arrow">→</span></span>
         <span class="ce-name">班级名片</span>
-        <span class="ce-desc">请同学们用学号登录</span>
+        <span class="ce-desc">${FORCE_SNAP ? '填姓名就能进' : '请同学们用学号登录'}</span>
       </button>
       <button class="ce admin" data-act="pickAdmin">
         <span class="ce-row"><span class="ce-tag">管理端</span><span class="ce-arrow">→</span></span>
         <span class="ce-name">班级中枢</span>
-        <span class="ce-desc">请管理人员用学号登录</span>
+        <span class="ce-desc">${FORCE_SNAP ? '本机演示，改动只存这台设备' : '请管理人员用学号登录'}</span>
       </button>
     </div>
-    <div class="cvfoot">账号就是学号 · 初始密码是学号后六位</div>
+    <div class="cvfoot">${FORCE_SNAP ? '静态展示版 · 无服务器 · 数据只在本机' : '账号就是学号 · 初始密码是学号后六位'}</div>
   </div>`;
 }
 
@@ -605,9 +605,11 @@ function viewLogin(msg, canRetry){
       <button class="lgback" data-act="backCover">← 换一个入口</button>
       <div class="lgmark"><span class="dot"></span><b>26 电 1 · 班级中枢</b><span>v1.3</span></div>
       <h1>管理端登录</h1>
-      <p class="tip">${SNAP ? '当前是<b>静态展示版</b>：只核对学号在名单里，不校验密码，也不能改密码。' : '这里只给<b>团支书、班长、学委</b>三个人用。账号是学号，初始密码是学号后六位。'}</p>
-      <div class="field"><label>账号</label><input id="acc" autocomplete="username" placeholder="3126009929" /></div>
-      <div class="field"><label>密码</label><input id="pwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>
+      <p class="tip">${(SNAP || FORCE_SNAP) ? '当前是<b>静态展示版</b>：没有服务器，填<b>姓名</b>就能进，改的东西只存在这台设备。' : '这里只给<b>团支书、班长、学委</b>三个人用。账号是学号，初始密码是学号后六位。'}</p>
+      ${(SNAP || FORCE_SNAP)
+        ? `<div class="field"><label>姓名</label><input id="acc" autocomplete="off" placeholder="王一锐" /></div>`
+        : `<div class="field"><label>账号</label><input id="acc" autocomplete="username" placeholder="3126009929" /></div>
+      <div class="field"><label>密码</label><input id="pwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>`}
       <button class="btn primary" style="width:100%;margin-top:6px" data-act="doLogin">进入</button>
       ${canRetry ? `<button class="btn" style="width:100%;margin-top:8px" data-act="retryBoot">重新连接</button>` : ''}
       <div class="err" id="lgErr">${esc(msg || '')}</div>
@@ -619,10 +621,11 @@ function viewLogin(msg, canRetry){
 
 async function doLogin(){
   const acc = ($('#acc').value || '').trim();
-  const pwd = ($('#pwd').value || '').trim();
+  const pwdEl = $('#pwd');
+  const pwd = pwdEl ? (pwdEl.value || '').trim() : '';
   const errBox = $('#lgErr');
   errBox.textContent = '';
-  if (!acc || !pwd){ errBox.textContent = '账号和密码都要填'; return; }
+  if (!acc || (!SNAP && !pwd)){ errBox.textContent = SNAP ? '先填你的姓名' : '账号和密码都要填'; return; }
 
   const btn = document.querySelector('[data-act="doLogin"]');
   btn.disabled = true;
@@ -635,9 +638,8 @@ async function doLogin(){
 
     let m = null;
     if (SNAP){
-      // 静态展示版：只核对「学号在不在名单里」——比对账号指纹，不校验密码
-      const h = await sha256(acc);
-      const row = (db.members || []).find(x => x.account_hash === h);
+      // 静态展示版只认人：快照里不放任何能反推学号的校验材料，姓名对得上就进
+      const row = (db.members || []).find(x => (x.name || '').trim() === acc);
       if (row) m = { ...row, has_pwd: true };
     } else {
       // 密码校验放在数据库里：页面拿不到 pwd_hash，也没法改 JS 绕过规则
@@ -647,7 +649,7 @@ async function doLogin(){
       m = (r.data && r.data[0]) || null;
     }
     // 账号不存在和密码错误用同一句话，免得被人拿来试出谁的学号在名单里
-    if (!m){ errBox.textContent = '账号或密码不对'; return; }
+    if (!m){ errBox.textContent = SNAP ? '名单里没有这个姓名，检查一下是不是写错了' : '账号或密码不对'; return; }
 
     // 管理端只给三位管理者：团支书、班长、学委。其他同学即使有账号也进不来。
     if (m.role !== 'admin'){
@@ -1051,7 +1053,7 @@ function pageSettings(){
 
   ${noSid.length ? `<div class="banner" style="background:var(--red-soft);border-color:#f0c9c4;color:#8f2a1e"><b>有 ${noSid.length} 人缺学号：</b>${noSid.map(m => esc(m.name)).join('、')}。账号暂时用姓名，初始密码 000000。补学号后我在后台改。</div>` : ''}
 
-  <div class="card">
+  ${SNAP ? '' : `<div class="card">
     <h2>改密码</h2><div class="csub">数据库里只存哈希，忘了只能重置——所以自己记牢</div>
     <div class="field"><label>现在的密码</label><input id="op0" type="password" placeholder="先确认是你本人" /></div>
     <div class="two">
@@ -1059,7 +1061,7 @@ function pageSettings(){
       <div class="field"><label>再输一次</label><input id="np2" type="password" /></div>
     </div>
     <button class="btn primary" data-act="changePwd">保存新密码</button>
-  </div>
+  </div>`}
 
   <div class="card">
     <h2>本机改动 <span class="tag">${lcount()} 条</span></h2>
@@ -1441,7 +1443,7 @@ document.addEventListener('click', async function(e){
   else if (act === 'delResource'){ if (confirm('删掉这条资源？') && await remove('resources', el.dataset.id)){ await loadAll(); renderPage(); } }
   else if (act === 'exportCSV') exportCSV();
   else if (act === 'changePwd'){
-    if (SNAP){ toast('静态展示版不能改密码，请到官方链接改'); return; }
+    if (SNAP){ toast('静态展示版没有密码，不用改'); return; }
     const o = ($('#op0') ? $('#op0').value : '').trim();
     const a = ($('#np1').value || '').trim(), b = ($('#np2').value || '').trim();
     if (!o){ toast('先填现在的密码'); return; }
@@ -1517,7 +1519,12 @@ document.addEventListener('keydown', function(e){
   const saved = sessionStorage.getItem('cp_me');
   if (saved){
     const m = memberById(saved);
-    if (m && m.role === 'admin'){ me = m; ui.page = 'dash'; render(); return; }
+    if (m && m.role === 'admin'){
+      me = m; ui.page = 'dash';
+      // 认人之后再读一遍：本机改动是按学号存的，me 还是空的时候读到的是 anon 那份，会漏
+      try { await loadAll(); } catch(_) {}
+      render(); return;
+    }
     sessionStorage.removeItem('cp_me');
   }
 })();
