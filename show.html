@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="广东工业大学 电气工程及其自动化（国际班）2026 级 1 班 · 班级名片（同学登录可见）" />
+<title>26 电气 1 班 · 班级名片</title>
+<style>
+:root{
+  --bg:#fbfbfa; --paper:#ffffff; --ink:#121215; --ink2:#3a3a40; --sub:#6e6e76; --hint:#a3a3ab;
+  --line:#e9e9e6; --line2:#f2f2ef; --red:#d93a2b; --red-soft:#fdeeec;
+  --gold:#a8802a; --gold-soft:#faf4e6;
+  --ok:#2f7a4f; --ok-soft:#eaf4ee;
+  --warn:#b0740f; --warn-soft:#fbf2e2;
+  --max:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+::selection{background:rgba(217,58,43,.14)}
+:focus-visible{outline:2px solid rgba(217,58,43,.55);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .skel{animation:none}
+  .hcard,.drow .fill,.topbar,.chip,.tbnav a,.mp,.ccard{transition:none}
+}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 26px}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(251,251,250,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid transparent;transition:border-color .25s,background .25s;
+}
+.topbar.solid{border-bottom-color:var(--line);background:rgba(251,251,250,.96)}
+.tbin{max-width:var(--max);margin:0 auto;padding:0 26px;height:60px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;letter-spacing:-.2px}
+.brand .sq{width:8px;height:8px;background:var(--red);border-radius:2px}
+.brand em{font-style:normal;font-weight:400;color:var(--hint);font-size:12px;margin-left:2px}
+.tbnav{margin-left:auto;display:flex;gap:2px}
+.tbnav a{
+  text-decoration:none;color:var(--sub);font-size:13px;padding:7px 11px;border-radius:7px;transition:.15s;
+}
+.tbnav a:hover{color:var(--ink);background:#f1f1ee}
+.tbuser{margin-left:10px;padding-left:12px;border-left:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.tbuser .nm{font-size:13px;font-weight:600}
+.tbuser .rl{font-size:11px;color:var(--hint)}
+.lbtn{
+  font-size:12.5px;color:var(--sub);padding:6px 11px;border:1px solid var(--line);
+  border-radius:7px;background:#fff;transition:.15s;white-space:nowrap;
+}
+.lbtn:hover{border-color:#d6d6d1;color:var(--ink)}
+.lbtn.solid{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- Hero ---------- */
+.hero{padding:76px 0 58px;position:relative;overflow:hidden}
+.hero:before{
+  content:"";position:absolute;left:50%;top:-160px;transform:translateX(-50%);
+  width:820px;height:420px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(217,58,43,.055),rgba(217,58,43,0));
+  pointer-events:none;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);
+  background:#fff;border:1px solid var(--line);border-radius:100px;padding:5px 13px;margin-bottom:26px;
+}
+.eyebrow i{width:5px;height:5px;border-radius:50%;background:var(--red);display:block}
+.hero h1{
+  font-size:clamp(38px,6.4vw,68px);line-height:1.04;letter-spacing:-2.4px;
+  font-weight:680;margin:0 0 20px;color:var(--ink);
+}
+.hero h1 span{color:var(--red)}
+.hero .lead{font-size:17px;line-height:1.75;color:var(--ink2);max-width:600px;margin:0 0 10px}
+.hero .lead b{font-weight:600;color:var(--ink)}
+.hero .meta{font-size:13px;color:var(--hint);margin-top:22px;display:flex;gap:18px;flex-wrap:wrap}
+.hero .meta span{display:flex;align-items:center;gap:6px}
+
+/* ---------- 数字条 ---------- */
+.figures{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+}
+.fig{padding:26px 24px;border-right:1px solid var(--line2)}
+.fig:last-child{border-right:0}
+.fig .n{font-size:38px;font-weight:680;letter-spacing:-1.6px;line-height:1;color:var(--ink)}
+.fig .n small{font-size:14px;font-weight:400;color:var(--hint);letter-spacing:0;margin-left:3px}
+.fig .k{font-size:12.5px;color:var(--sub);margin-top:9px}
+.fig .k em{font-style:normal;color:var(--hint);font-size:11.5px;display:block;margin-top:2px}
+.fig.accent .n{color:var(--red)}
+
+/* ---------- 我的面板 ---------- */
+.mypanel{
+  background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  padding:22px 24px 20px;margin:18px 0 0;
+}
+.mp-hd{font-size:15px;margin-bottom:16px;color:var(--ink2)}
+.mp-hd b{font-size:19px;color:var(--ink);font-weight:680;letter-spacing:-.4px}
+.mp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.mp{border:1px solid var(--line2);border-radius:10px;padding:12px 13px;transition:.15s}
+.mp:hover{border-color:#dcdcd7}
+.mp .n{font-size:23px;font-weight:680;letter-spacing:-.8px;line-height:1}
+.mp .k{font-size:11.5px;color:var(--sub);margin-top:7px}
+.mp.warn{background:var(--warn-soft);border-color:#f0dcb8}
+.mp.warn .n{color:var(--warn)}
+.mp.red{background:var(--red-soft);border-color:#f3cec8}
+.mp.red .n{color:var(--red)}
+.mp.ok{background:var(--ok-soft);border-color:#cfe4d8}
+.mp.ok .n{color:var(--ok)}
+.mp-act{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.mbtn{
+  display:inline-flex;align-items:center;padding:9px 16px;border-radius:8px;font-size:13.5px;
+  border:1px solid var(--line);background:#fff;transition:.15s;text-decoration:none;
+}
+.mbtn:hover{border-color:#cfcfcb}
+.mbtn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mbtn.primary:hover{background:#000}
+.mbtn.sm{padding:5px 11px;font-size:12.5px}
+.mbtn.red{color:var(--red);border-color:#f0c9c4;background:var(--red-soft)}
+.mbtn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- 区块 ---------- */
+section{padding:56px 0}
+section + section{border-top:1px solid var(--line2)}
+section[id]{scroll-margin-top:74px}
+.sechd{margin-bottom:30px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.sechd h2{font-size:27px;font-weight:660;letter-spacing:-.9px;margin:0 0 8px;line-height:1.25}
+.sechd .d{font-size:14px;color:var(--sub);max-width:520px;line-height:1.7}
+.sechd .d b{color:var(--ink2);font-weight:600}
+.cnt{font-size:12.5px;color:var(--hint);white-space:nowrap;padding-bottom:3px}
+.lockbar{
+  background:var(--paper);border:1px dashed var(--line);border-radius:12px;
+  padding:26px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.lockbar p{margin:0;font-size:14px;color:var(--sub);line-height:1.7}
+.lockbar p b{color:var(--ink);font-weight:600}
+
+/* ---------- 筛选 ---------- */
+.bar{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:26px}
+.bar .grp{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:6px 13px;border-radius:100px;border:1px solid var(--line);background:#fff;
+  font-size:12.5px;color:var(--sub);transition:.15s;
+}
+.chip:hover{border-color:#d6d6d1;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.bar .lbl{font-size:11.5px;color:var(--hint);letter-spacing:.4px;text-transform:uppercase}
+
+/* ---------- 荣誉卡片 ---------- */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
+.hcard{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;
+  transition:.18s;position:relative;overflow:hidden;
+}
+.hcard:hover{border-color:#dcdcd7;transform:translateY(-2px);box-shadow:0 8px 24px -14px rgba(18,18,21,.22)}
+.hcard .lv{
+  display:inline-block;font-size:11px;padding:2px 8px;border-radius:5px;
+  background:#f3f3f0;color:var(--sub);margin-bottom:12px;letter-spacing:.2px;
+}
+.hcard .lv.nat{background:var(--red-soft);color:var(--red)}
+.hcard .lv.prov{background:var(--gold-soft);color:var(--gold)}
+.hcard .lv.sch{background:#eef2f6;color:#3f5f80}
+.hcard .lv.col{background:#f0f4ec;color:#4c6b34}
+.hcard h3{font-size:16px;font-weight:620;margin:0 0 8px;line-height:1.45;letter-spacing:-.2px}
+.hcard .who{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hcard .who .ava{
+  width:22px;height:22px;border-radius:50%;background:#f1f1ee;color:var(--sub);
+  display:flex;align-items:center;justify-content:center;font-size:10.5px;flex:0 0 auto;
+}
+.hcard .when{font-size:12px;color:var(--hint);margin-top:9px}
+.hcard .note{font-size:12.5px;color:var(--sub);margin-top:11px;line-height:1.6;border-top:1px solid var(--line2);padding-top:11px}
+.hcard .mine{position:absolute;top:18px;right:18px;font-size:10.5px;color:var(--red);background:var(--red-soft);padding:2px 7px;border-radius:5px}
+
+/* ---------- 我的荣誉条目 ---------- */
+.mhlist{display:flex;flex-direction:column;gap:10px}
+.mh{
+  background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:16px 18px;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
+}
+.mh .t{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.mh .m{font-size:12.5px;color:var(--hint);margin-top:4px}
+.mh .rj{
+  margin-top:10px;font-size:13px;line-height:1.65;color:#8a4a12;
+  background:var(--warn-soft);border:1px solid #f0dcb8;border-radius:8px;padding:9px 12px;
+}
+.mh .rj b{font-weight:600}
+.mh .act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill2{
+  display:inline-block;font-size:11px;padding:2px 8px;border-radius:5px;background:#f3f3f0;color:var(--sub);
+}
+.pill2.ok{background:var(--ok-soft);color:var(--ok)}
+.pill2.warn{background:var(--warn-soft);color:var(--warn)}
+.pill2.red{background:var(--red-soft);color:var(--red)}
+
+/* ---------- 竞赛 ---------- */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.ccard{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;
+  display:flex;flex-direction:column;gap:10px;transition:.18s;
+}
+.ccard:hover{border-color:#dcdcd7;box-shadow:0 8px 24px -16px rgba(18,18,21,.2)}
+.ccard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.ccard h3{font-size:16.5px;font-weight:640;margin:0;line-height:1.4;letter-spacing:-.3px}
+.ccard .lv{font-size:11px;padding:2px 8px;border-radius:5px;background:#f3f3f0;color:var(--sub);white-space:nowrap}
+.ccard .lv.nat{background:var(--red-soft);color:var(--red)}
+.ccard .lv.prov{background:var(--gold-soft);color:var(--gold)}
+.ccard .meta{font-size:13px;color:var(--sub);line-height:1.7}
+.ccard .meta em{font-style:normal;color:var(--hint)}
+.ccard .days{font-size:26px;font-weight:680;letter-spacing:-1px;line-height:1;text-align:right;white-space:nowrap}
+.ccard .days small{font-size:12px;font-weight:400;color:var(--hint);letter-spacing:0;margin-left:2px}
+.ccard .days.hot{color:var(--red)}
+.ccard .days.past{color:var(--hint)}
+.ccard .note{font-size:12.5px;color:var(--warn);background:var(--warn-soft);border:1px solid #f0dcb8;border-radius:7px;padding:7px 10px}
+.ccard .roles{display:flex;gap:6px;flex-wrap:wrap}
+.ccard .roles span{font-size:11.5px;padding:2px 9px;border-radius:20px;background:#f2f2f0;color:var(--sub)}
+.ccard .roles span.miss{background:var(--red-soft);color:var(--red)}
+.ccard .roles span.got{background:var(--ok-soft);color:var(--ok)}
+.ccard .who2{font-size:12.5px;color:var(--hint)}
+.ccard .src{font-size:12px;color:var(--hint);margin-top:8px}
+.ccard .src a{color:var(--red);text-decoration:none;border-bottom:1px dotted var(--red)}
+.ccard .ctools{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ccard .ctools .mbtn{font-size:12px;padding:5px 10px}
+.ccard .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+
+/* ---------- 资源 ---------- */
+.reslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.res{
+  background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:15px 17px;
+}
+.res .c{font-size:11px;padding:2px 8px;border-radius:5px;background:#eef2f6;color:#3f5f80;display:inline-block;margin-bottom:8px}
+.res .t{font-size:14.5px;font-weight:600;letter-spacing:-.2px}
+.res .w{font-size:12.5px;color:var(--hint);margin-top:5px;word-break:break-all}
+.res .b{font-size:11.5px;color:var(--hint);margin-top:6px}
+
+/* ---------- 时间轴 ---------- */
+.tl{position:relative;padding-left:26px}
+.tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.tlnode{position:relative;padding-bottom:30px}
+.tlnode:last-child{padding-bottom:0}
+.tlnode:before{
+  content:"";position:absolute;left:-26px;top:7px;width:11px;height:11px;border-radius:50%;
+  background:#fff;border:2px solid var(--line);box-sizing:border-box;
+}
+.tlnode.hot:before{border-color:var(--red)}
+.tlnode .t{font-size:15.5px;font-weight:600;margin-bottom:5px;letter-spacing:-.2px}
+.tlnode .m{font-size:12.5px;color:var(--hint);margin-bottom:5px;font-variant-numeric:tabular-nums}
+.tlnode .b{font-size:13.5px;color:var(--sub);line-height:1.65}
+
+/* ---------- 分布条 ---------- */
+.dist{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px}
+.drow{display:grid;grid-template-columns:82px 1fr 46px;gap:14px;align-items:center;padding:9px 0}
+.drow .k{font-size:13px;color:var(--ink2)}
+.drow .track{height:9px;background:var(--line2);border-radius:100px;overflow:hidden}
+.drow .fill{height:100%;border-radius:100px;background:var(--ink);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.drow .fill.red,.drow .fill.nat{background:var(--red)}
+.drow .fill.gold,.drow .fill.prov{background:var(--gold)}
+.drow .fill.sch{background:#6b88a8}
+.drow .fill.col{background:#7a9a5c}
+.dist2{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+@media(max-width:820px){.dist2{grid-template-columns:1fr;gap:26px}}
+.drow .v{font-size:13.5px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ledger{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;
+}
+.lg{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:16px 17px}
+.lg .n{font-size:26px;font-weight:680;letter-spacing:-1px;line-height:1}
+.lg .n small{font-size:12px;font-weight:400;color:var(--hint);margin-left:2px}
+.lg .k{font-size:12px;color:var(--sub);margin-top:8px}
+.lg .k em{font-style:normal;color:var(--hint);display:block;margin-top:2px;font-size:11.5px}
+
+
+/* ---------- 空状态 ---------- */
+.empty{
+  background:var(--paper);border:1px dashed #dededa;border-radius:12px;
+  padding:52px 30px;text-align:center;
+}
+.empty .ic{font-size:26px;margin-bottom:14px;opacity:.45}
+.empty h4{font-size:15px;font-weight:600;margin:0 0 8px}
+.empty p{font-size:13px;color:var(--sub);margin:0 auto;max-width:420px;line-height:1.75}
+.empty a{color:var(--red);text-decoration:none;border-bottom:1px solid rgba(217,58,43,.3)}
+
+/* ---------- 弹窗 ---------- */
+.mask{
+  position:fixed;inset:0;background:rgba(20,20,24,.34);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;padding:18px;z-index:60;
+}
+.mbox{background:#fff;border-radius:14px;width:100%;max-width:460px;max-height:88vh;overflow:auto;padding:26px 24px 22px}
+.mbox h3{font-size:17px;font-weight:660;margin:0 0 8px;letter-spacing:-.3px}
+.mbox .tip{font-size:12.5px;color:var(--sub);margin:0 0 18px;line-height:1.65}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;outline:none;
+  font:inherit;color:inherit;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#bdbdb9}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.macts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.err{font-size:12.5px;color:var(--red);min-height:18px;line-height:1.5;margin-top:2px}
+
+/* ---------- 登录墙 ---------- */
+.gwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.gcard{
+  width:100%;max-width:400px;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  padding:32px 28px 26px;box-shadow:0 24px 60px -34px rgba(18,18,21,.34);
+}
+.gbrand{display:flex;align-items:center;gap:9px;margin-bottom:24px}
+.gback{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--hint);text-decoration:none;margin-bottom:18px;transition:color .16s ease}
+.gback:hover{color:var(--ink)}
+.gbrand b{font-size:15px;font-weight:650;letter-spacing:-.2px}
+.gbrand em{font-style:normal;font-size:11.5px;color:var(--hint)}
+.gcard h1{font-size:22px;font-weight:680;letter-spacing:-.6px;margin:0 0 10px}
+.gtip{font-size:13px;color:var(--sub);line-height:1.75;margin:0 0 22px}
+.gtip b{color:var(--ink2);font-weight:600}
+.gfoot{
+  font-size:11.5px;color:var(--hint);line-height:1.7;margin-top:16px;
+  border-top:1px solid var(--line2);padding-top:14px;
+}
+
+/* ---------- 页脚 ---------- */
+footer{border-top:1px solid var(--line);padding:40px 0 52px;margin-top:20px}
+footer .fin{max-width:var(--max);margin:0 auto;padding:0 26px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+footer .l b{font-size:14px;font-weight:620;display:block;margin-bottom:5px}
+footer .l span{font-size:12.5px;color:var(--hint);line-height:1.7;display:block}
+footer .r{font-size:12px;color:var(--hint);text-align:right;line-height:1.9}
+footer .r a{color:var(--sub);text-decoration:none;border-bottom:1px solid var(--line)}
+footer .r a:hover{color:var(--ink)}
+
+.skel{background:linear-gradient(90deg,#f2f2ef 25%,#ececea 50%,#f2f2ef 75%);background-size:200% 100%;animation:sk 1.3s infinite;border-radius:6px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+@media(max-width:820px){
+  .wrap,.tbin,footer .fin{padding:0 18px}
+  .hero{padding:50px 0 42px}
+  .hero h1{letter-spacing:-1.6px}
+  .hero .lead{font-size:15.5px}
+  .figures{grid-template-columns:1fr 1fr}
+  .fig{border-bottom:1px solid var(--line2)}
+  .fig:nth-child(2){border-right:0}
+  .fig:nth-child(3),.fig:nth-child(4){border-bottom:0}
+  .fig .n{font-size:30px}
+  section{padding:48px 0}
+  .sechd h2{font-size:22px}
+  .tbnav{gap:0;overflow-x:auto}
+  .tbnav a{padding:6px 8px;font-size:12px}
+  .brand em{display:none}
+  .tbuser{margin-left:6px;padding-left:8px}
+  .tbuser .nm,.tbuser .rl{display:none}
+  .mp-grid{grid-template-columns:repeat(3,1fr)}
+  .ledger{grid-template-columns:1fr 1fr}
+  footer .r{text-align:left}
+  .lockbar{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- 登录墙：未登录时整页只有这一屏，页面内容不渲染、数据也不请求 -->
+<div id="gate" hidden>
+  <div class="gwrap">
+    <div class="gcard">
+      <a class="gback" href="./index.html">← 换一个入口</a>
+      <div class="gbrand"><span class="sq"></span><b>26 电气 1 班</b><em>广东工业大学 · 国际班</em></div>
+      <h1>请先登录</h1>
+      <p class="gtip">
+        这一页是给本班同学用的<b>班级名片</b>。账号是学号，初始密码是学号后六位。<br>
+        名单外的人没有账号，进不来。
+      </p>
+      <div class="field"><label>账号（学号）</label><input id="gAcc" autocomplete="username" placeholder="3126009929" /></div>
+      <div class="field"><label>密码</label><input id="gPwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>
+      <div class="err" id="gErr"></div>
+      <button class="mbtn primary" id="gBtn" style="width:100%;justify-content:center;margin-top:4px">进入</button>
+      <div class="gfoot">第一次登录会要求你改密码——初始密码全班都知道，改完才算安全。</div>
+    </div>
+  </div>
+</div>
+
+<div id="app" hidden>
+<header class="topbar" id="tb">
+  <div class="tbin">
+    <div class="brand"><span class="sq"></span>26 电气 1 班<em>广东工业大学</em></div>
+    <nav class="tbnav">
+      <a href="#contests">竞赛</a>
+      <a href="#honors">荣誉墙</a>
+      <a href="#timeline">大事记</a>
+      <a href="#data">数据</a>
+      <a href="#resources">资源</a>
+    </nav>
+    <div class="tbuser" id="tbUser"></div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>电气工程及其自动化（国际班）· 2026 级</div>
+    <h1>26 电气 1 班<br><span>把每一件事，做成有据可查的事。</span></h1>
+    <p class="lead">
+      <b id="leadNum">27</b> 个人，来自同一个专业，学的是<b>电怎么发、怎么送、怎么用</b>。
+      我们不太会讲漂亮话，但我们相信两件事：<b>做过的事要留下记录</b>，<b>学到的东西要能传下去</b>。
+    </p>
+    <div class="meta">
+      <span id="metaPeople">— 人</span>
+      <span id="metaHonors">— 项荣誉</span>
+      <span id="metaContests">— 个赛日在册</span>
+      <span>成立于 2026 年 9 月</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="figures" id="figures">
+    <div class="fig"><div class="n skel" style="width:60%;height:36px">&nbsp;</div><div class="k">加载中</div></div>
+    <div class="fig"><div class="n skel" style="width:60%;height:36px">&nbsp;</div><div class="k">加载中</div></div>
+    <div class="fig"><div class="n skel" style="width:60%;height:36px">&nbsp;</div><div class="k">加载中</div></div>
+    <div class="fig"><div class="n skel" style="width:60%;height:36px">&nbsp;</div><div class="k">加载中</div></div>
+  </div>
+  <div id="myPanel"></div>
+</div>
+
+<!-- 竞赛日历 -->
+<section id="contests">
+  <div class="wrap">
+    <div class="sechd">
+      <div>
+        <h2>竞赛日历</h2>
+        <div class="d">按报名截止排序。缺人组队的时候，这里能直接看到<b>还缺什么角色</b>——三个人都会画板子，队伍就散伙了。</div>
+      </div>
+      <div class="cnt" id="contestCnt"></div>
+    </div>
+    <div id="contestBox"></div>
+  </div>
+</section>
+
+<!-- 荣誉墙 -->
+<section id="honors">
+  <div class="wrap">
+    <div class="sechd">
+      <div>
+        <h2>荣誉墙</h2>
+        <div class="d">集体的、个人的、作品与成果，都在这里。每一条都有出处，可以追问是谁、什么时候、什么级别。</div>
+      </div>
+      <div class="cnt" id="honorCnt"></div>
+    </div>
+    <div class="bar">
+      <span class="lbl">类别</span>
+      <div class="grp" id="fKind">
+        <button class="chip on" data-k="">全部</button>
+        <button class="chip" data-k="collective">集体</button>
+        <button class="chip" data-k="personal">个人</button>
+        <button class="chip" data-k="achievement">成果</button>
+      </div>
+      <span class="lbl" style="margin-left:6px">级别</span>
+      <div class="grp" id="fLevel">
+        <button class="chip on" data-l="">全部</button>
+        <button class="chip" data-l="国家级">国家级</button>
+        <button class="chip" data-l="省级">省级</button>
+        <button class="chip" data-l="校级">校级</button>
+        <button class="chip" data-l="院级">院级</button>
+      </div>
+    </div>
+    <div id="honorBox"></div>
+  </div>
+</section>
+
+<!-- 我的荣誉 -->
+<section id="myhonors">
+  <div class="wrap">
+    <div class="sechd">
+      <div>
+        <h2>我的荣誉</h2>
+        <div class="d">你提交过的每一条，状态都在这里。<b>被退回的会写清楚要改什么</b>，改完重新提交就行。</div>
+      </div>
+      <div class="cnt" id="myHonorCnt"></div>
+    </div>
+    <div id="myHonorBox"></div>
+  </div>
+</section>
+
+<!-- 大事记 -->
+<section id="timeline">
+  <div class="wrap">
+    <div class="sechd">
+      <div>
+        <h2>大事记</h2>
+        <div class="d">按时间倒序。荣誉由系统自动汇入，班级活动与关键节点在管理端录入。</div>
+      </div>
+    </div>
+    <div id="tlBox"></div>
+  </div>
+</section>
+
+<!-- 数据 -->
+<section id="data">
+  <div class="wrap">
+    <div class="sechd">
+      <div>
+        <h2>班级数据</h2>
+        <div class="d">我们把数字摆出来，不修饰。<b>数字小的时候承认它小</b>，比写"成绩斐然"有用。</div>
+      </div>
+    </div>
+    <div class="ledger" id="ledgerBox"></div>
+    <div class="dist" id="distBox"></div>
+  </div>
+</section>
+
+<!-- 资源 -->
+<section id="resources">
+  <div class="wrap">
+    <div class="sechd">
+      <div>
+        <h2>资源库</h2>
+        <div class="d">同学传上来的笔记、资料、真题，都放在这。知道东西在哪，比重复造一份有用。</div>
+      </div>
+      <div class="cnt" id="resCnt"></div>
+    </div>
+    <div id="resBox"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fin">
+    <div class="l">
+      <b>广东工业大学 · 电气工程及其自动化（国际班）2026 级 1 班</b>
+      <span>本页仅本班同学登录后可见：不含学号、手机号、成绩与心理记录。</span>
+      <span>荣誉数据由班级管理端维护，本页自动同步，不单独录入。</span>
+    </div>
+    <div class="r">
+      <span id="footAdmin">班委管理入口 <a href="./index.html">班级中枢</a></span><br>
+      <span id="footTime"></span>
+    </div>
+  </div>
+</footer>
+</div><!-- /#app -->
+
+<div id="modalWrap"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+/* ============================================================
+   26 电气 1 班 · 班级名片（对外展示页 / 同学视图）
+   ------------------------------------------------------------------
+   数据源与「班级中枢」(index.html) 同一套云数据库。
+   登录墙：未登录时整页只有登录框，页面内容不渲染，数据也不请求。
+           账号必须命中班级花名册，所以名单外的人没有入口。
+   已登录：荣誉墙、竞赛日历、我的荣誉、班级数据、资源库。
+   隐私红线：不出现学号、手机号、宿舍门牌、成绩、心理记录。
+   ============================================================ */
+
+const cloud = WorkBuddyCloud.createWorkBuddyCloud({
+  endpoint: 'https://class-portal-18413.app.workbuddy.host',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: 'wbpk_q3LGNLbB9BhPCaQotqycSE_io2F3W1ZJSZEImkFH4XcTnQMUvy4CKs0'
+});
+const DB = cloud.database;
+
+const KIND_LABEL = { collective:'集体荣誉', personal:'个人荣誉', achievement:'成果' };
+const LEVELS = ['国家级','省级','校级','院级'];
+const LEVEL_CLASS = { '国家级':'nat', '省级':'prov', '校级':'sch', '院级':'col' };
+const PRIVATE_TYPES = ['请假','晚归','突发','帮扶'];
+
+let data = { members:[], honors:[], allHonors:[], pending:[], rejected:[], contests:[], events:[], money:[], resources:[], signups:[] };
+let filter = { kind:'', level:'' };
+let me = null;
+let modal = null;   // { type, ... }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = n => (n || '?').trim().slice(0, 1);
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const today = () => { const d = new Date(); const p = n => String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
+const days = d => Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 86400000);
+const memberById = id => data.members.find(m => m.id === id);
+const memberName = id => { const m = memberById(id); return m ? m.name : '—'; };
+// 获奖人支持多人：member_id 存逗号分隔，展示时拆回名字顿号相连
+const memberNames = ids => (ids || '').split(',').filter(Boolean).map(id => memberName(id)).join('、');
+const hasMember = (ids, id) => (ids || '').split(',').filter(Boolean).includes(id);
+
+// 证书照片按需加载：列表只拉 photo_has 标志，点查看才取大图
+async function fetchHonorPhoto(id){
+  const r = await DB.from('honors').select('photo').eq('id', id).limit(1);
+  const p = r.data && r.data[0] && r.data[0].photo;
+  if (!p){ toast('这张照片没传上来'); return null; }
+  return p;
+}
+function showPhoto(src){
+  let b = document.getElementById('lightbox');
+  if (!b){
+    b = document.createElement('div'); b.id = 'lightbox';
+    b.style.cssText = 'position:fixed;inset:0;background:rgba(10,10,12,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out';
+    b.addEventListener('click', () => b.remove());
+    document.body.appendChild(b);
+  }
+  b.innerHTML = `<img src="${src}" style="max-width:94%;max-height:94%;border-radius:6px" />`;
+}
+
+function toast(msg){
+  let t = $('#toast');
+  if (!t){
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#121215;color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .22s;z-index:9000;box-shadow:0 10px 30px -12px rgba(22,22,26,.5);max-width:calc(100vw - 40px);text-align:center';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => { t.style.opacity = '0'; }, 2600);
+}
+
+/* 返回 true = 确实复制进剪贴板了 */
+async function copyText(t){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(t);
+      return true;
+    }
+  } catch(e){ /* 落到下面的兜底 */ }
+  const ta = document.createElement('textarea');
+  ta.value = t;
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  ta.setAttribute('readonly', '');
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch(_) { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+async function sha256(s){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- 读取 ---------- */
+async function load(){
+  const q = await Promise.all([
+    DB.from('members').select('id,name,sex,duty,role').order('id'),
+    DB.from('honors').select('id,kind,title,level,date_text,member_id,contest,note,status,by_name,reject_note,photo_has,created_at').eq('status','approved').order('created_at', { ascending:false }),
+    DB.from('contests').select('*').order('created_at'),
+    DB.from('events').select('*').order('created_at', { ascending:false }),
+    DB.from('money').select('*').order('created_at', { ascending:false }),
+    DB.from('resources').select('*').order('created_at', { ascending:false }),
+    DB.from('signups').select('*').order('created_at', { ascending:false })
+  ]);
+  const err = q.find(x => x.error);
+  if (err) throw new Error(err.error.message || '网络问题');
+  data.members  = q[0].data || [];
+  data.honors   = q[1].data || [];
+  data.contests = q[2].data || [];
+  data.events   = q[3].data || [];
+  data.money    = q[4].data || [];
+  data.resources= q[5].data || [];
+  data.signups  = q[6].data || [];
+
+  // 未通过的记录只在登录后按本人取，别把别人没归档的东西拉进页面
+  data.allHonors = data.honors.slice();
+  data.pending = [];
+  data.rejected = [];
+}
+
+// 登录后才拉全部荣誉（含待审、被退回），前端按多人 member_id 拆出与本人相关的
+async function loadMine(){
+  if (!me) return;
+  const r = await DB.from('honors').select('id,kind,title,level,date_text,member_id,contest,note,status,by_name,reject_note,photo_has,created_at').order('created_at', { ascending:false });
+  const all = r.data || [];
+  const mine = all.filter(h => hasMember(h.member_id, me.id));
+  data.allHonors = mine;
+  data.pending = mine.filter(h => h.status === 'pending');
+  data.rejected = mine.filter(h => h.status === 'rejected');
+}
+
+/* ---------- 登录墙 ---------- */
+function showGate(){
+  const g = $('#gate'), a = $('#app');
+  if (g) g.hidden = false;
+  if (a) a.hidden = true;
+  setTimeout(() => { const el = $('#gAcc'); if (el) el.focus(); }, 60);
+}
+function hideGate(){
+  const g = $('#gate'), a = $('#app');
+  if (g) g.hidden = true;
+  if (a) a.hidden = false;
+}
+
+/* 兜底：脚本出错导致登录墙和正文都不显示时，强制回到登录墙，绝不留白屏 */
+let _rgLock = false;
+function rescueGate(){
+  if (_rgLock) return;
+  _rgLock = true;
+  setTimeout(() => { _rgLock = false; }, 800);
+  const g = $('#gate'), a = $('#app');
+  if (!g || !a) return;
+  if (g.hidden && a.hidden){ showGate(); return; }
+  if (!a.hidden && a.innerHTML.trim().length < 20){
+    try { if (me) paintAll(); else showGate(); }
+    catch(_) { try { showGate(); } catch(__) {} }
+  }
+}
+window.addEventListener('error', () => setTimeout(rescueGate, 0));
+window.addEventListener('unhandledrejection', () => setTimeout(rescueGate, 0));
+
+/* ---------- 登录 ---------- */
+function renderTopUser(){
+  const box = $('#tbUser');
+  if (!box) return;
+  box.innerHTML = me
+    ? `<span class="nm">${esc(me.name)}</span><span class="rl">${me.role === 'admin' ? '班委' : '同学'}</span><button class="lbtn" data-act="logout">退出</button>`
+    : '';
+  // 管理入口只给班委看，普通同学点进去也进不去
+  const fa = $('#footAdmin');
+  if (fa) fa.style.display = (me && me.role === 'admin') ? '' : 'none';
+}
+
+async function doLogin(){
+  // 登录墙上的输入框优先；登录墙不在时退回弹窗里的
+  const accEl = $('#gAcc') || $('#lgAcc');
+  const pwdEl = $('#gPwd') || $('#lgPwd');
+  const acc = accEl ? (accEl.value || '').trim() : '';
+  const pwd = pwdEl ? (pwdEl.value || '').trim() : '';
+  const errBox = $('#gErr') || $('#lgErr');
+  if (errBox) errBox.textContent = '';
+  if (!acc || !pwd){ if (errBox) errBox.textContent = '账号和密码都要填'; return; }
+
+  // 只取这一个账号的行，不把全班 27 人的密码哈希拉进页面
+  const r = await DB.from('members').select('id,name,account,sid,pwd_hash,role,duty').eq('account', acc).limit(1);
+  const m = (r.data && r.data[0]) || null;
+  if (!m){ if (errBox) errBox.textContent = '名单里没有这个账号'; return; }
+
+  const btn = $('#gBtn') || document.querySelector('[data-act="submitModal"][data-kind="login"]');
+  if (btn) btn.disabled = true;
+  try {
+    if (!m.pwd_hash){
+      const def = m.sid ? m.sid.slice(-6) : '000000';
+      if (pwd !== def){ if (errBox) errBox.textContent = '密码不对'; return; }
+    } else {
+      const h = await sha256(pwd);
+      if (h !== m.pwd_hash){ if (errBox) errBox.textContent = '密码不对'; return; }
+    }
+    me = m;
+    sessionStorage.setItem('cp_show_me', m.id);
+    closeModal();
+    await load();          // 登录成功才去拉数据 —— 未登录时一次都不请求
+    await loadMine();
+    hideGate();
+    paintAll();
+    toast('欢迎回来，' + m.name);
+    if (!m.pwd_hash) openModal({ type:'setpwd', title:'先改掉初始密码' });
+  } catch(e){
+    if (errBox) errBox.textContent = '登录失败：' + (e.message || '网络问题');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function logout(){
+  me = null;
+  sessionStorage.removeItem('cp_show_me');
+  // 弹窗、照片灯箱先关掉，再切登录墙；否则遮罩会盖在登录墙上，看着像整屏空了
+  try { closeModal(true); } catch(_) {}
+  try { const lb = document.getElementById('lightbox'); if (lb) lb.remove(); } catch(_) {}
+  // 退出后把内存里的数据也清掉，别留在页面上
+  data = { members:[], honors:[], allHonors:[], pending:[], rejected:[], contests:[], events:[], money:[], resources:[], signups:[] };
+  showGate();
+  try { window.scrollTo(0, 0); } catch(_) {}
+  toast('已退出');
+}
+
+/* ---------- 顶部统计 ---------- */
+function paintFigures(){
+  const n = data.members.length;
+  const h = data.honors.length;
+  const nat = data.honors.filter(x => x.level === '国家级' || x.level === '省级').length;
+  const covered = new Set(data.honors.map(x => x.member_id).filter(Boolean));
+  const pct = n ? Math.round(covered.size / n * 100) : 0;
+  const contests = data.contests.length;
+  const boys = data.members.filter(m => m.sex === '男').length;
+  const girls = data.members.filter(m => m.sex === '女').length;
+
+  const mp = $('#metaPeople'), mh = $('#metaHonors'), mc = $('#metaContests'), ln = $('#leadNum');
+  if (mp) mp.textContent = n + ' 人';
+  if (mh) mh.textContent = h + ' 项荣誉';
+  if (mc) mc.textContent = contests + ' 个赛日在册';
+  if (ln) ln.textContent = n;
+
+  const fb = $('#figures');
+  if (!fb) return;
+  fb.innerHTML = `
+    <div class="fig">
+      <div class="n">${n}<small>人</small></div>
+      <div class="k">班级在册<em>男 ${boys} · 女 ${girls}</em></div>
+    </div>
+    <div class="fig accent">
+      <div class="n">${h}<small>项</small></div>
+      <div class="k">荣誉与成果<em>集体 / 个人 / 作品</em></div>
+    </div>
+    <div class="fig">
+      <div class="n">${nat}<small>项</small></div>
+      <div class="k">国家级 · 省级<em>最高级别的记录</em></div>
+    </div>
+    <div class="fig">
+      <div class="n">${pct}<small>%</small></div>
+      <div class="k">荣誉覆盖率<em>有记录的人 ÷ 全班</em></div>
+    </div>`;
+}
+
+/* ---------- 我的面板 ---------- */
+function paintMy(){
+  const box = $('#myPanel');
+  if (!box) return;
+  if (!me){
+    box.innerHTML = `
+      <div class="lockbar" style="margin-top:18px">
+        <p><b>同学登录</b>后可以看到：我的荣誉、我的报名、班级台账与资源数量。<br>
+        账号是学号，初始密码是学号后六位。名单外的人没有入口。</p>
+        <button class="mbtn primary" data-act="openLogin">登录</button>
+      </div>`;
+    return;
+  }
+  const mine = data.honors.filter(h => hasMember(h.member_id, me.id));
+  const pend = data.pending.filter(h => hasMember(h.member_id, me.id));
+  const rej = data.rejected.filter(h => hasMember(h.member_id, me.id));
+  const mySigns = data.signups.filter(s => s.member_id === me.id);
+  const month = today().slice(0,7);
+  const evMonth = data.events.filter(e => (e.date_text||'').slice(0,7) === month).length;
+
+  box.innerHTML = `
+    <div class="mypanel">
+      <div class="mp-hd">你好，<b>${esc(me.name)}</b> · 这是你的班级面板</div>
+      <div class="mp-grid">
+        <div class="mp ok"><div class="n">${mine.length}</div><div class="k">已归档荣誉</div></div>
+        <div class="mp ${pend.length?'warn':''}"><div class="n">${pend.length}</div><div class="k">待班委审</div></div>
+        <div class="mp ${rej.length?'red':''}"><div class="n">${rej.length}</div><div class="k">退回待改</div></div>
+        <div class="mp"><div class="n">${mySigns.length}</div><div class="k">我报名的赛事</div></div>
+        <div class="mp"><div class="n">${evMonth}</div><div class="k">本月台账</div></div>
+        <div class="mp"><div class="n">${data.resources.length}</div><div class="k">资源条目</div></div>
+      </div>
+      <div class="mp-act">
+        <button class="mbtn primary" data-act="openSubmit">上传我的荣誉</button>
+        <a class="mbtn" href="#myhonors">看我的荣誉</a>
+      </div>
+    </div>`;
+}
+
+/* ---------- 荣誉墙 ---------- */
+function paintHonors(){
+  const box = $('#honorBox');
+  if (!box) return;
+  const list = data.honors.filter(h =>
+    (!filter.kind || h.kind === filter.kind) &&
+    (!filter.level || h.level === filter.level)
+  );
+
+  const cnt = $('#honorCnt');
+  if (cnt) cnt.textContent = list.length ? `${list.length} 条记录` : '';
+
+  if (!data.honors.length){
+    box.innerHTML = `
+      <div class="empty">
+        <div class="ic">◇</div>
+        <h4>荣誉还没入库</h4>
+        <p>这个位置不是空着，是还没来得及填。奖项在管理端录入后，这里会自动出现——不用重新做一遍页面。</p>
+      </div>`;
+    return;
+  }
+  if (!list.length){
+    box.innerHTML = `<div class="empty"><div class="ic">◌</div><h4>这个筛选下暂时没有</h4><p>换个类别或级别看看。</p></div>`;
+    return;
+  }
+
+  box.innerHTML = `<div class="hgrid">${list.map(h => {
+    const lv = LEVEL_CLASS[h.level] || '';
+    const isCollective = h.kind === 'collective';
+    const names = h.member_id ? memberNames(h.member_id) : '';
+    const whoHtml = isCollective
+      ? `<span class="ava">班</span>全体同学`
+      : (names ? esc(names) : `<span class="ava">·</span>未注明`);
+    const isMine = me && hasMember(h.member_id, me.id);
+    return `
+      <article class="hcard">
+        ${isMine ? '<span class="mine">我提交的</span>' : ''}
+        <span class="lv ${lv}">${esc(h.level || '未定级')}</span>
+        <h3>${esc(h.title || '')}</h3>
+        <div class="who">${whoHtml}</div>
+        <div class="when">${esc(h.date_text || '')}${h.contest ? ' · ' + esc(h.contest) : ''}${h.photo_has ? ` · <a href="javascript:void(0)" data-act="viewPhoto" data-id="${h.id}" style="color:var(--red)">📷 证书</a>` : ''}</div>
+        ${h.note ? `<div class="note">${esc(h.note)}</div>` : ''}
+      </article>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- 我的荣誉 ---------- */
+function paintMyHonors(){
+  const box = $('#myHonorBox');
+  if (!box) return;
+
+  if (!me){
+    const cnt = $('#myHonorCnt');
+    if (cnt) cnt.textContent = '';
+    box.innerHTML = `<div class="lockbar">
+      <p><b>登录后</b>能看到自己提交过的每一条荣誉：待审、被退回、通过，各是什么状态一目了然。</p>
+      <button class="mbtn primary" data-act="openLogin">登录</button>
+    </div>`;
+    return;
+  }
+
+  const mine = data.allHonors.filter(h => hasMember(h.member_id, me.id));
+  const cnt = $('#myHonorCnt');  if (cnt) cnt.textContent = mine.length ? `${mine.length} 条` : '';
+
+  if (!mine.length){
+    box.innerHTML = `<div class="empty">
+      <div class="ic">◇</div>
+      <h4>你还没提交过荣誉</h4>
+      <p>证书在你手上，你最积极。拍一张、填个名称提交，班委审完就上墙——比自己在群里发一条有用得多。</p>
+      <p style="margin-top:16px"><button class="mbtn primary" data-act="openSubmit">上传我的荣誉</button></p>
+    </div>`;
+    return;
+  }
+
+  const stPill = h => h.status === 'approved'
+    ? '<span class="pill2 ok">已归档</span>'
+    : (h.status === 'rejected'
+      ? '<span class="pill2 red">退回待改</span>'
+      : '<span class="pill2 warn">待班委审</span>');
+
+  box.innerHTML = `<div class="mhlist">${mine.map(h => `
+    <div class="mh">
+      <div style="flex:1;min-width:220px">
+        <div class="t">${esc(h.title || '')}</div>
+        <div class="m">${esc(KIND_LABEL[h.kind] || h.kind || '')} · ${esc(h.level || '')} · ${esc(h.date_text || '')}${h.contest ? ' · ' + esc(h.contest) : ''}${h.photo_has ? ` · <a href="javascript:void(0)" data-act="viewPhoto" data-id="${h.id}" style="color:var(--red)">📷 证书</a>` : ''}</div>
+        ${h.status === 'rejected' && h.reject_note ? `<div class="rj"><b>班委说：</b>${esc(h.reject_note)}</div>` : ''}
+      </div>
+      <div class="act">
+        ${stPill(h)}
+        ${h.status === 'rejected' ? `<button class="mbtn sm red" data-act="reSubmit" data-id="${h.id}">改好重交</button>` : ''}
+        ${h.status === 'pending' ? `<button class="mbtn sm" data-act="reSubmit" data-id="${h.id}">修改</button>` : ''}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+/* ---------- 竞赛日历 ---------- */
+function paintContests(){
+  const box = $('#contestBox');
+  if (!box) return;
+
+  const list = data.contests.slice().sort((a,b) => new Date(a.reg_end||'2099-01-01') - new Date(b.reg_end||'2099-01-01'));
+  const alive = list.filter(c => c.reg_end && days(c.reg_end) >= 0).length;
+  const cnt = $('#contestCnt');
+  if (cnt) cnt.textContent = list.length ? `${alive} 个还没截止` : '';
+
+  if (!list.length){
+    box.innerHTML = `<div class="empty"><div class="ic">◎</div><h4>还没有赛事</h4><p>班委在管理端发布赛事后，这里会按报名截止时间排序显示。</p></div>`;
+    return;
+  }
+
+  box.innerHTML = `<div class="cgrid">${list.map(c => {
+    const d = c.reg_end ? days(c.reg_end) : null;
+    const daysHtml = d === null
+      ? `<div class="days past">—</div>`
+      : (d < 0 ? `<div class="days past">已截止</div>` : `<div class="days ${d<=30?'hot':''}">${d}<small>天</small></div>`);
+    const signs = data.signups.filter(s => s.contest_id === c.id);
+    const roleSet = (c.roles || '').split(/[·,，\/\s]+/).filter(Boolean);
+    const got = new Set(signs.map(s => s.role).filter(Boolean));
+    const mySign = me ? signs.find(s => s.member_id === me.id) : null;
+
+    const rolesHtml = roleSet.length
+      ? `<div class="roles">${roleSet.map(r => `<span class="${got.has(r)?'got':'miss'}">${esc(r)}${got.has(r)?' ✓':' · 缺'}</span>`).join('')}</div>`
+      : '';
+
+    const signNames = signs.length
+      ? `<div class="who2">已报名：${signs.map(s => esc(memberName(s.member_id)) + (s.role ? '（' + esc(s.role) + '）' : '')).join('、')}</div>`
+      : '';
+
+    let btn;
+    if (!me) btn = `<button class="mbtn sm" data-act="openLogin">登录后报名</button>`;
+    else if (mySign) btn = `<span class="pill2 ok">我已报名${mySign.role ? ' · ' + esc(mySign.role) : ''}</span>`;
+    else if (d !== null && d < 0) btn = `<span class="pill2">报名已截止</span>`;
+    else btn = `<button class="mbtn sm" data-act="openSignup" data-id="${c.id}">我要报名</button>`;
+
+    return `
+      <article class="ccard">
+        <div class="top">
+          <h3>${esc(c.name)}</h3>
+          <span class="lv ${LEVEL_CLASS[c.lv] || ''}">${esc(c.lv || '')}</span>
+        </div>
+        <div class="meta">
+          ${esc(c.when_text || '')}${c.when_text ? ' · ' : ''}报名截止 ${esc(c.reg_end || '待定')}<br>
+          <em>需要角色：${esc(c.roles || '不限')}</em>
+        </div>
+        ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
+        ${c.source ? `<div class="src">信息来源：${esc(c.source)}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">官方通知 ↗</a>` : ''}</div>` : ''}
+        <div class="ctools">
+          ${c.url ? `<button class="mbtn sm" data-act="copyLink" data-id="${c.id}">🔗 复制链接并打开</button>` : ''}
+          <button class="mbtn sm" data-act="invite" data-id="${c.id}">📣 邀请队友</button>
+        </div>
+        ${rolesHtml}
+        ${signNames}
+        <div class="foot">${btn}${daysHtml}</div>
+      </article>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- 资源库 ---------- */
+function paintResources(){
+  const box = $('#resBox');
+  if (!box) return;
+
+  if (!data.resources.length){
+    const cnt = $('#resCnt');
+    if (cnt) cnt.textContent = '';
+    box.innerHTML = `<div class="empty"><div class="ic">▣</div><h4>资源库还是空的</h4><p>课程笔记、电赛资料、历年真题——谁整理了就传上来，别只发在群里然后找不到。</p></div>`;
+    return;
+  }
+
+  const cats = {};
+  data.resources.forEach(r => { const c = r.cat || '其他'; cats[c] = (cats[c]||0) + 1; });
+  const cnt = $('#resCnt');
+  if (cnt) cnt.textContent = `${data.resources.length} 条 · ${Object.keys(cats).length} 类`;
+
+  if (!me){
+    box.innerHTML = `<div class="lockbar">
+      <p><b>共 ${data.resources.length} 份资源</b>，分 ${Object.keys(cats).length} 类：${Object.keys(cats).map(c => esc(c)).join('、')}。<br>
+      登录后能看到完整清单和存放位置。</p>
+      <button class="mbtn primary" data-act="openLogin">登录</button>
+    </div>`;
+    return;
+  }
+
+  box.innerHTML = `<div class="reslist">${data.resources.map(r => `
+    <div class="res">
+      <span class="c">${esc(r.cat || '其他')}</span>
+      <div class="t">${esc(r.title || '')}</div>
+      <div class="w">${esc(r.where_text || '')}</div>
+      ${r.by_name ? `<div class="b">提供：${esc(r.by_name)}</div>` : ''}
+    </div>`).join('')}</div>`;
+}
+
+/* ---------- 大事记 ---------- */
+function paintTimeline(){
+  const box = $('#tlBox');
+  if (!box) return;
+  const items = [];
+
+  data.honors.forEach(h => {
+    const who = h.kind === 'collective' ? '全班' : (h.member_id ? memberNames(h.member_id) : '未注明');
+    items.push({
+      date: h.date_text || '',
+      title: h.title,
+      meta: [h.level, KIND_LABEL[h.kind], who, h.contest].filter(Boolean).join(' · '),
+      body: h.note || '',
+      hot: h.level === '国家级' || h.level === '省级'
+    });
+  });
+  // 只公开「活动 / 其他」类事件；请假、晚归、突发、帮扶属于内部记录，不上展示页
+  data.events
+    .filter(e => !PRIVATE_TYPES.includes(e.type))
+    .forEach(e => {
+      const who = e.member_id ? memberName(e.member_id) : '';
+      items.push({
+        date: e.date_text || '',
+        title: e.type || '事件',
+        meta: [who, e.handler].filter(Boolean).join(' · '),
+        body: e.content || '',
+        hot: false
+      });
+    });
+
+  if (!items.length){
+    box.innerHTML = `
+      <div class="empty">
+        <div class="ic">○</div>
+        <h4>时间轴等第一条记录</h4>
+        <p>班级荣誉与关键活动会自动汇入这里，按时间倒序排列，形成一条能读的成长线。</p>
+      </div>`;
+    return;
+  }
+
+  items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  box.innerHTML = `<div class="tl">${items.map(i => `
+    <div class="tlnode ${i.hot ? 'hot' : ''}">
+      <div class="m">${esc(i.date || '时间待补')}</div>
+      <div class="t">${esc(i.title || '')}</div>
+      ${i.meta ? `<div class="b" style="font-size:12.5px;color:var(--hint)">${esc(i.meta)}</div>` : ''}
+      ${i.body ? `<div class="b" style="margin-top:6px">${esc(i.body)}</div>` : ''}
+    </div>`).join('')}</div>`;
+}
+
+/* ---------- 分布 + 台账数字 ---------- */
+function paintDist(){
+  const box = $('#distBox');
+  if (!box) return;
+  const levels = LEVELS;
+  const kinds  = [['collective','集体荣誉'],['personal','个人荣誉'],['achievement','成果']];
+  const maxL = Math.max(1, ...levels.map(l => data.honors.filter(h => h.level === l).length));
+  const maxK = Math.max(1, ...kinds.map(k => data.honors.filter(h => h.kind === k[0]).length));
+
+  if (!data.honors.length){
+    box.innerHTML = `<div class="empty" style="border:0;padding:34px 10px">
+      <h4>暂无数据</h4><p>录入第一条荣誉后，这里会显示级别与类别的分布。</p></div>`;
+    return;
+  }
+
+  const rowL = levels.map(l => {
+    const v = data.honors.filter(h => h.level === l).length;
+    return `<div class="drow">
+      <div class="k">${l}</div>
+      <div class="track"><div class="fill ${LEVEL_CLASS[l]}" style="width:${v / maxL * 100}%"></div></div>
+      <div class="v">${v}</div>
+    </div>`;
+  }).join('');
+
+  const rowK = kinds.map(([k, name]) => {
+    const v = data.honors.filter(h => h.kind === k).length;
+    return `<div class="drow">
+      <div class="k">${name}</div>
+      <div class="track"><div class="fill" style="width:${v / maxK * 100}%"></div></div>
+      <div class="v">${v}</div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="dist2">
+      <div>
+        <div style="font-size:12px;color:var(--hint);letter-spacing:.5px;margin-bottom:12px">按级别</div>
+        ${rowL}
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--hint);letter-spacing:.5px;margin-bottom:12px">按类别</div>
+        ${rowK}
+      </div>
+    </div>`;
+}
+
+function paintLedger(){
+  const box = $('#ledgerBox');
+  if (!box) return;
+  const month = today().slice(0,7);
+  const evMonth = data.events.filter(e => (e.date_text||'').slice(0,7) === month).length;
+  const evAll = data.events.length;
+  const pubEv = data.events.filter(e => !PRIVATE_TYPES.includes(e.type)).length;
+  const inc = data.money.filter(m => m.dir === 'in').reduce((s,m) => s + Number(m.amount||0), 0);
+  const out = data.money.filter(m => m.dir === 'out').reduce((s,m) => s + Number(m.amount||0), 0);
+
+  box.innerHTML = `
+    <div class="lg"><div class="n">${evMonth}<small>条</small></div><div class="k">本月台账<em>周清月结，本月已记</em></div></div>
+    <div class="lg"><div class="n">${evAll}<small>条</small></div><div class="k">累计台账<em>可追问的班级记录</em></div></div>
+    <div class="lg"><div class="n">${pubEv}<small>场</small></div><div class="k">公开活动<em>请假晚归等不公开</em></div></div>
+    <div class="lg"><div class="n">¥${inc-out}</div><div class="k">班费结余<em>收 ${inc} · 支 ${out}</em></div></div>`;
+}
+
+/* ---------- 弹窗 ---------- */
+function renderModal(){
+  const wrap = $('#modalWrap');
+  if (!wrap) return;
+  if (!modal){ wrap.innerHTML = ''; return; }
+
+  let body = '';
+  if (modal.type === 'login'){
+    body = `
+      <p class="tip">账号是学号，初始密码是学号后六位。名单外的人没有入口。</p>
+      <div class="field"><label>账号</label><input id="lgAcc" autocomplete="username" placeholder="3126009929" /></div>
+      <div class="field"><label>密码</label><input id="lgPwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>
+      <div class="err" id="lgErr"></div>`;
+  }
+  if (modal.type === 'setpwd'){
+    body = `
+      <p class="tip">你的初始密码是学号后六位——<b>班上任何人都知道这个规则</b>。所以第一次登录必须改成只有你自己知道的密码。</p>
+      <div class="field"><label>新密码（至少 6 位）</label><input id="sp1" type="password" autocomplete="new-password" /></div>
+      <div class="field"><label>再输一次</label><input id="sp2" type="password" autocomplete="new-password" /></div>
+      <div class="err" id="spErr"></div>`;
+  }
+  if (modal.type === 'honor'){
+    const h = modal.honor || {};
+    body = `
+      <p class="tip">${h.id ? '改完点保存，这条会重新回到班委的待审队列。' : '填完提交，班委审过就上墙。级别别手打，从下拉里选。'}</p>
+      <div class="field"><label>类型</label><select id="h_kind">
+        <option value="personal"${h.kind==='personal'?' selected':''}>个人荣誉</option>
+        <option value="achievement"${h.kind==='achievement'?' selected':''}>成果（竞赛/论文/专利）</option>
+        <option value="collective"${h.kind==='collective'?' selected':''}>集体荣誉</option>
+      </select></div>
+      <div class="field"><label>名称</label><input id="h_title" value="${esc(h.title||'')}" placeholder="全国大学生电子设计竞赛 省二等奖" /></div>
+      <div class="two">
+        <div class="field"><label>级别</label><select id="h_level">${LEVELS.map(l => `<option${l===h.level?' selected':''}>${l}</option>`).join('')}</select></div>
+        <div class="field"><label>时间</label><input id="h_date" type="date" value="${esc(h.date_text || today())}" /></div>
+      </div>
+      <div class="field"><label>赛事 / 项目名</label><input id="h_contest" value="${esc(h.contest||'')}" placeholder="电赛 / 智能车 / 大创 / 蓝桥杯" /></div>
+      <div class="field"><label>备注</label><textarea id="h_note" rows="2" placeholder="证书编号、排名、指导老师">${esc(h.note||'')}</textarea></div>
+      <div class="err" id="hErr"></div>`;
+  }
+  if (modal.type === 'signup'){
+    const c = data.contests.find(x => x.id === modal.contestId) || {};
+    const roleSet = (c.roles || '').split(/[·,，\/\s]+/).filter(Boolean);
+    body = `
+      <p class="tip">报名 <b>${esc(c.name||'')}</b>。写清你会什么，班委撮合队伍的时候靠这个。</p>
+      <div class="field"><label>我能负责</label>
+        <select id="su_role"><option value="">（还没想好 / 不限）</option>${roleSet.map(r => `<option>${esc(r)}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>补充一句</label><input id="su_note" placeholder="做过什么、有没有队友" /></div>
+      <div class="err" id="suErr"></div>`;
+  }
+
+  // 强制改密码时不给「取消」，也不许点遮罩关闭
+  const forced = modal.type === 'setpwd';
+  wrap.innerHTML = `<div class="mask"${forced ? '' : ' data-act="closeModalBg"'}>
+    <div class="mbox">
+      <h3>${esc(modal.title || '')}</h3>${body}
+      <div class="macts">
+        ${forced ? '' : '<button class="mbtn" data-act="closeModal">取消</button>'}
+        <button class="mbtn primary" data-act="submitModal" data-kind="${modal.type}">${modal.type === 'login' ? '进入' : '提交'}</button>
+      </div>
+    </div>
+  </div>`;
+
+  if (modal.type === 'login') setTimeout(() => { const el = $('#lgAcc'); if (el) el.focus(); }, 50);
+}
+
+function openModal(o){ modal = o; renderModal(); }
+function closeModal(force){
+  // 强制改密码的弹窗不许跳过（但改完密码后要能关）
+  if (!force && modal && modal.type === 'setpwd') return;
+  modal = null; renderModal();
+}
+
+/* ---------- 提交 ---------- */
+async function submitModal(kind){
+  if (kind === 'login'){ await doLogin(); return; }
+
+  if (kind === 'setpwd'){
+    if (!me){ toast('先登录'); return; }
+    const a = ($('#sp1').value || '').trim(), b = ($('#sp2').value || '').trim();
+    const errBox = $('#spErr');
+    if (a.length < 6){ if (errBox) errBox.textContent = '至少 6 位'; return; }
+    if (a !== b){ if (errBox) errBox.textContent = '两次输入不一致'; return; }
+    const h = await sha256(a);
+    const res = await DB.from('members').update({ pwd_hash: h }).eq('id', me.id);
+    if (res.error){ if (errBox) errBox.textContent = '保存失败：' + (res.error.message||'网络问题'); return; }
+    me.pwd_hash = h;
+    closeModal(true);
+    toast('密码已设置');
+    return;
+  }
+
+  if (kind === 'honor'){
+    if (!me){ toast('先登录'); return; }
+    const tEl = $('#h_title');
+    const title = tEl ? (tEl.value || '').trim() : '';
+    if (!title){ const e = $('#hErr'); if (e) e.textContent = '名称不能空'; return; }
+    const payload = {
+      kind: $('#h_kind').value,
+      title,
+      level: $('#h_level').value,
+      date_text: $('#h_date').value,
+      contest: ($('#h_contest').value || '').trim(),
+      note: ($('#h_note').value || '').trim()
+    };
+    let error = null;
+    if (modal.honor && modal.honor.id){
+      // 只允许改自己的：过滤条件里带 member_id，绕不过去
+      const res = await DB.from('honors')
+        .update({ ...payload, status:'pending', reject_note:null })
+        .eq('id', modal.honor.id).eq('member_id', me.id);
+      error = res.error;
+    } else {
+      const res = await DB.from('honors').insert({
+        id: uid(), ...payload, member_id: me.id,
+        status:'pending', by_name: me.name
+      });
+      error = res.error;
+    }
+    if (error){ const e = $('#hErr'); if (e) e.textContent = '保存失败：' + (error.message||'网络问题'); return; }
+    closeModal();
+    await load();
+    await loadMine();
+    paintAll();
+    toast('已提交，等班委审');
+    return;
+  }
+
+  if (kind === 'signup'){
+    if (!me){ toast('先登录'); return; }
+    // 同一个赛事只能报名一次。前端已经隐藏了按钮，这里再兜一道底，
+    // 防止多开标签页或直接调接口插出两条重复报名。
+    const dup = (data.signups || []).find(s => s.contest_id === modal.contestId && s.member_id === me.id);
+    if (dup){ toast('你已经报过名了'); closeModal(); return; }
+    const role = ($('#su_role').value || '').trim();
+    const note = ($('#su_note').value || '').trim();
+    const res = await DB.from('signups').insert({
+      id: uid(), contest_id: modal.contestId, member_id: me.id, role, note
+    });
+    if (res.error){ const e = $('#suErr'); if (e) e.textContent = '报名失败：' + (res.error.message||'网络问题'); return; }
+    closeModal();
+    await load();
+    await loadMine();
+    paintContests();
+    paintMy();
+    toast('报名成功，班委会看到你会什么');
+    return;
+  }
+}
+
+/* ---------- 统一刷新 ---------- */
+function paintAll(){
+  paintFigures();
+  paintMy();
+  paintMyHonors();
+  paintHonors();
+  paintContests();
+  paintTimeline();
+  paintDist();
+  paintLedger();
+  paintResources();
+  renderTopUser();
+}
+
+/* ---------- 交互 ---------- */
+document.addEventListener('click', async function(e){
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+
+  if (act === 'openLogin'){ openModal({ type:'login', title:'同学登录' }); return; }
+  if (act === 'gateLogin'){ await doLogin(); return; }
+  if (act === 'closeModal'){ closeModal(); return; }
+  if (act === 'closeModalBg'){
+    // 只有点在遮罩空白处才关；点在弹窗内容上不关
+    if (e.target === el) closeModal();
+    return;
+  }
+  if (act === 'submitModal'){ await submitModal(el.dataset.kind); return; }
+  if (act === 'logout'){ logout(); return; }
+
+  if (act === 'openSubmit'){ openModal({ type:'honor', title:'上传我的荣誉' }); return; }
+  if (act === 'reSubmit'){
+    const h = data.allHonors.find(x => x.id === el.dataset.id);
+    if (!h){ toast('这条记录找不到了'); return; }
+    openModal({ type:'honor', title:'修改我的荣誉', honor:h });
+    return;
+  }
+  if (act === 'openSignup'){
+    const c = data.contests.find(x => x.id === el.dataset.id);
+    if (!c){ toast('这个赛事找不到了'); return; }
+    openModal({ type:'signup', title:'报名', contestId:c.id });
+    return;
+  }
+  if (act === 'viewPhoto'){
+    const p = await fetchHonorPhoto(el.dataset.id);
+    if (p) showPhoto(p);
+    return;
+  }
+  if (act === 'copyLink'){
+    const c = data.contests.find(x => x.id === el.dataset.id);
+    if (!c) return;
+    if (!c.url){ toast('这个赛事没有官网链接'); return; }
+    const ok = await copyText(c.url);
+    if (ok){
+      toast('✅ 已复制到剪贴板，正在打开官网…');
+      setTimeout(() => {
+        const w = window.open(c.url, '_blank', 'noopener');
+        if (!w) toast('防弹窗拦了，链接已在剪贴板，手动粘到浏览器打开');
+      }, 900);
+    } else {
+      toast('自动复制被浏览器拦了，下面手动复制一次');
+      window.prompt('手动复制这个链接：', c.url);
+    }
+    return;
+  }
+  if (act === 'invite'){
+    const c = data.contests.find(x => x.id === el.dataset.id);
+    if (!c) return;
+    const who = me ? me.name : '我';
+    const lines = [
+      `${who} 邀请你一起参加「${c.name}」！`,
+      c.lv || '',
+      c.when_text ? `比赛时间：${c.when_text}` : '',
+      c.reg_end ? `报名截止：${c.reg_end}` : '',
+      c.roles ? `需要：${c.roles}` : '',
+      c.url ? `详情：${c.url}` : (c.source ? `信息来源：${c.source}` : '')
+    ].filter(Boolean).join('\n');
+    const ok = await copyText(lines);
+    if (ok) toast('✅ 邀请文案已复制到剪贴板，去群里粘贴吧');
+    else { toast('自动复制被浏览器拦了，下面手动复制一次'); window.prompt('手动复制这段邀请文案：', lines); }
+    return;
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && ($('#gPwd') || $('#lgPwd'))) doLogin();
+  if (e.key === 'Escape' && modal && modal.type !== 'setpwd') closeModal();
+});
+
+document.addEventListener('click', function(e){
+  const b = e.target.closest('#fKind .chip');
+  if (b){
+    filter.kind = b.dataset.k;
+    [...$('#fKind').children].forEach(c => c.classList.toggle('on', c === b));
+    paintHonors();
+    return;
+  }
+  const l = e.target.closest('#fLevel .chip');
+  if (l){
+    filter.level = l.dataset.l;
+    [...$('#fLevel').children].forEach(c => c.classList.toggle('on', c === l));
+    paintHonors();
+  }
+});
+
+addEventListener('scroll', () => {
+  $('#tb').classList.toggle('solid', scrollY > 20);
+}, { passive:true });
+
+/* ---------- 示例数据（只在 ?demo=1 时使用，不写入数据库） ---------- */
+function demoData(){
+  return {
+    members: data.members.length ? data.members : [],
+    honors: [
+      { id:'d1', kind:'collective', title:'军训先进班集体', level:'校级', date_text:'2026-09-18', note:'全班 27 人全勤完成军训，内务评比年级第一。', status:'approved' },
+      { id:'d2', kind:'personal', title:'校三好学生', level:'校级', member_id:'m08', date_text:'2026-11-06', note:'', status:'approved' },
+      { id:'d3', kind:'personal', title:'全国大学生数学竞赛 省赛二等奖', level:'省级', member_id:'m13', contest:'全国大学生数学竞赛', date_text:'2026-11-22', note:'', status:'approved' },
+      { id:'d4', kind:'achievement', title:'宿舍用电安全手册（第一版）', level:'院级', date_text:'2026-10-30', note:'把跳闸原因、漏保动作电流写成同学能看懂的图，印了 30 份分发到每个宿舍。', status:'approved' },
+      { id:'d5', kind:'collective', title:'院运动会团体总分第三名', level:'院级', date_text:'2026-10-24', note:'', status:'approved' },
+      { id:'d6', kind:'personal', title:'蓝桥杯（单片机）省赛三等奖', level:'省级', member_id:'m16', contest:'蓝桥杯', date_text:'2026-11-15', note:'', status:'approved' }
+    ],
+    allHonors: [
+      { id:'d7', kind:'personal', title:'校级优秀学生干部（待核级别）', level:'校级', member_id:'m08', date_text:'2026-12-01', note:'', status:'rejected', reject_note:'证书上是「校级」没错，但名称要写全称，改成「校级优秀学生干部」再交一次。' }
+    ],
+    pending: [],
+    rejected: [],
+    contests: [      { id:'c5', name:'全国大学生电子设计竞赛', lv:'国家级', reg_end:'2027-06-15', when_text:'2027-08 国赛', roles:'硬件 · 软件 · 报告', note:'奇数年国赛，大二暑假是唯一完整备赛窗口。' },
+      { id:'c1', name:'蓝桥杯（单片机/嵌入式）', lv:'国家级', reg_end:'2027-03-10', when_text:'2027-04-10 省赛', roles:'软件 · 嵌入式', note:'往年惯例，以官方通知为准。' }
+    ],
+    events: [
+      { id:'e1', type:'活动', date_text:'2026-09-08', content:'第一次班会，选举产生班委会，确定"周清月结"例会规则。', handler:'王一锐' },
+      { id:'e2', type:'活动', date_text:'2026-10-30', content:'宿舍电路体检第一次开展，用钳形表测各宿舍总电流，梳理出 3 间存在大功率电器叠加风险。', handler:'生活委员' },
+      { id:'e3', type:'活动', date_text:'2026-11-20', content:'电气专业认知分享会，邀请大三学长讲电赛与保研路径。', handler:'学委' }
+    ],
+    money: [ { id:'m1', dir:'in', amount:3268, desc_text:'班费收齐' } ],
+    resources: [
+      { id:'r1', cat:'电赛资料', title:'电赛历年真题合集', where_text:'班群文件 / 电赛资料夹', by_name:'学委' },
+      { id:'r2', cat:'课程笔记', title:'电路与电子技术期末速通', where_text:'云盘：26电1/笔记', by_name:'宣传委员' },
+      { id:'r3', cat:'用电安全', title:'宿舍用电安全手册（第一版）', where_text:'纸质在生活委员处，每宿舍一份', by_name:'团支书' }
+    ],
+    signups: [
+      { id:'s1', contest_id:'c5', member_id:'m13', role:'硬件', note:'' },
+      { id:'s2', contest_id:'c5', member_id:'m16', role:'报告', note:'' }
+    ]
+  };
+}
+
+/* ---------- 启动 ---------- */
+(async function init(){
+  const ft = $('#footTime');
+  if (ft) ft.textContent = '数据更新于 ' + new Date().toLocaleDateString('zh-CN');
+  const isDemo = new URLSearchParams(location.search).has('demo');
+
+  // 登录墙上的按钮
+  const gb = $('#gBtn');
+  if (gb) gb.addEventListener('click', doLogin);
+
+  if (isDemo){
+    data = demoData();
+    data.pending = data.allHonors.filter(h => h.status === 'pending');
+    data.rejected = data.allHonors.filter(h => h.status === 'rejected');
+    me = { id:'m08', name:'王一锐', role:'admin', duty:'团支书' };
+    document.body.insertAdjacentHTML('afterbegin',
+      `<div style="background:#fbf2e2;border-bottom:1px solid #f0dcb8;color:#6b4708;padding:10px 18px;font-size:13px;text-align:center">
+        示例预览 · 下面的内容不是真实数据，也没有写进数据库。关掉 <code>?demo=1</code> 就恢复。
+      </div>`);
+    hideGate();
+    paintAll();
+    return;
+  }
+
+  // 未登录：只显示登录墙，连数据都不请求
+  const saved = sessionStorage.getItem('cp_show_me');
+  if (!saved){ showGate(); return; }
+
+  try {
+    // 只查这一个账号，确认人还在名单里
+    const r = await DB.from('members').select('id,name,sex,duty,role,account').eq('id', saved).limit(1);
+    const m = (r.data && r.data[0]) || null;
+    if (!m){ sessionStorage.removeItem('cp_show_me'); showGate(); return; }
+    me = m;
+    await load();
+    await loadMine();
+    hideGate();
+    paintAll();
+  } catch (err) {
+    console.error(err);
+    sessionStorage.removeItem('cp_show_me');
+    me = null;
+    showGate();
+    const ge = $('#gErr');
+    if (ge) ge.textContent = '连接不上服务器：' + (err.message || '网络问题');
+  }
+})();
+</script>
+</body>
+</html>
