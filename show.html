@@ -588,6 +588,18 @@ const hasMember = (ids, id) => (ids || '').split(',').filter(Boolean).includes(i
 
 // 证书照片按需加载：列表只拉 photo_has 标志，点查看才取大图
 async function fetchHonorPhoto(id){
+  if (SNAP || FORCE_SNAP){
+    // 静态版：照片只可能在你本机录的那条记录里，接口不用问（线上也问不到）
+    const log = lread().filter(o => o.table === 'honors');
+    for (const o of log){
+      const row = o.op === 'insert' ? o.row : (o.op === 'update' ? { id: o.id, ...(o.patch || {}) } : null);
+      if (row && row.id === id && row.photo) return row.photo;
+    }
+    const inSnap = ((window.__SNAPSHOT && window.__SNAPSHOT.honors) || []).find(h => h.id === id);
+    if (inSnap && inSnap.photo) return inSnap.photo;
+    toast('静态版不存照片：这张图只在录入它的那台设备上');
+    return null;
+  }
   const r = await DB.from('honors').select('photo').eq('id', id).limit(1);
   const p = r.data && r.data[0] && r.data[0].photo;
   if (!p){ toast('这张照片没传上来'); return null; }
@@ -757,6 +769,15 @@ async function load(){
 // 登录后才拉全部荣誉（含待审、被退回），前端按多人 member_id 拆出与本人相关的
 async function loadMine(){
   if (!me) return;
+  if (SNAP || FORCE_SNAP){
+    // 静态版没有接口可查：荣誉来自快照 approved + 本机改动，别再发请求（线上必被 CORS 拦）
+    const all = lmerge((window.__SNAPSHOT && window.__SNAPSHOT.honors) || [], 'honors');
+    const mine = all.filter(h => hasMember(h.member_id, me.id));
+    data.allHonors = mine;
+    data.pending = mine.filter(h => h.status === 'pending');
+    data.rejected = mine.filter(h => h.status === 'rejected');
+    return;
+  }
   const r = await DB.from('honors').select('id,kind,title,level,date_text,member_id,contest,note,status,by_name,reject_note,photo_has,created_at').order('created_at', { ascending:false });
   const all = r.data || [];
   const mine = all.filter(h => hasMember(h.member_id, me.id));

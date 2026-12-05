@@ -325,6 +325,18 @@ function bindPhotoInput(inputId, prevId){
   });
 }
 async function fetchHonorPhoto(id){
+  if (SNAP || FORCE_SNAP){
+    // 静态版：照片只可能在你本机录的那条记录里，接口不用问（线上也问不到）
+    const log = lread().filter(o => o.table === 'honors');
+    for (const o of log){
+      const row = o.op === 'insert' ? o.row : (o.op === 'update' ? { id: o.id, ...(o.patch || {}) } : null);
+      if (row && row.id === id && row.photo) return row.photo;
+    }
+    const inSnap = ((window.__SNAPSHOT && window.__SNAPSHOT.honors) || []).find(h => h.id === id);
+    if (inSnap && inSnap.photo) return inSnap.photo;
+    toast('静态版不存照片：这张图只在录入它的那台设备上');
+    return null;
+  }
   const r = await DB.from('honors').select('photo').eq('id', id).limit(1);
   const p = r.data && r.data[0] && r.data[0].photo;
   if (!p){ toast('这张照片没传上来'); return null; }
