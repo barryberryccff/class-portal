@@ -644,26 +644,109 @@ async function sha256(s){
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
 }
 
+/* ---------- 本机改动 ----------
+   纯前端没有可写后端：报名、荣誉申报只记在这台设备的浏览器本地，
+   读数据时叠到云端只读数据上。别人看不到，导出来交给班委才算进公共数据。 */
+function lkey(){ return 'cp_local_show_v1:' + ((me && me.id) || 'anon'); }
+function lread(){
+  try { const a = JSON.parse(localStorage.getItem(lkey()) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(_) { return []; }
+}
+function lsave(log){
+  try { localStorage.setItem(lkey(), JSON.stringify(log)); }
+  catch(_) { toast('本机存储满了，先清一下本机记录'); }
+}
+function ladd(op){
+  const log = lread();
+  log.push({ seq: Date.now() + Math.random(), at: new Date().toISOString(), by: (me && me.name) || '', ...op });
+  lsave(log);
+}
+function lcount(){ return lread().length; }
+function lclear(){ try { localStorage.removeItem(lkey()); } catch(_) {} }
+function lid(){ return 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function lmerge(rows, table){
+  const out = (rows || []).map(r => ({ ...r }));
+  for (const op of lread()){
+    if (op.table !== table) continue;
+    if (op.op === 'insert') out.push({ ...op.row });
+    else if (op.op === 'update'){ const t = out.find(x => x.id === op.id); if (t) Object.assign(t, op.patch); }
+    else if (op.op === 'delete'){ const i = out.findIndex(x => x.id === op.id); if (i >= 0) out.splice(i, 1); }
+  }
+  return out;
+}
+
 /* ---------- 读取 ---------- */
+/* 静态托管或断网时接口调不到，就用同目录的 data.json 快照顶上 */
+function withTimeout(p, ms){
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('接口超时')), ms))]);
+}
+let SNAP = false;
+function snapshotViaScript(){
+  return new Promise(resolve => {
+    const s = document.createElement('script');
+    s.src = './data.js?t=' + Date.now();
+    s.onload = () => resolve(window.__SNAPSHOT || null);
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+}
+async function loadSnapshot(){
+  try {
+    // 先走 data.js（script 加载不受 MIME / 跨域限制），再退回 data.json
+    let j = await snapshotViaScript();
+    if (!j){
+      const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return false;
+      j = await res.json();
+    }
+    data.members   = lmerge(j.members, 'members');
+    data.honors    = lmerge(j.honors, 'honors').filter(h => h.status === 'approved' || (me && h.member_id === me.id));
+    data.contests  = lmerge(j.contests, 'contests');
+    data.events    = lmerge(j.events, 'events');
+    data.money     = lmerge(j.money, 'money');
+    data.resources = lmerge(j.resources, 'resources');
+    data.signups   = lmerge(j.signups, 'signups');
+    data.allHonors = data.honors.slice();
+    data.pending   = data.allHonors.filter(h => h.status === 'pending');
+    data.rejected  = data.allHonors.filter(h => h.status === 'rejected');
+    SNAP = true;
+    return true;
+  } catch(_) { return false; }
+}
+
+const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const IS_OFFICIAL = /\.app\.workbuddy\.host$/.test(location.hostname);
+// 换成自己的域名 / GitHub Pages 时，接口一定跨域不通，直接读快照，不用等 4 秒
+const FORCE_SNAP = new URLSearchParams(location.search).has('static') || (!IS_LOCAL && !IS_OFFICIAL);
 async function load(){
-  const q = await Promise.all([
-    DB.from('members').select('id,name,sex,duty,role').order('id'),
+  if (FORCE_SNAP && await loadSnapshot()) return;
+  let q;
+  try {
+    q = await withTimeout(Promise.all([
+    DB.from('members_public').select('id,name,sex,duty,role').order('id'),
     DB.from('honors').select('id,kind,title,level,date_text,member_id,contest,note,status,by_name,reject_note,photo_has,created_at').eq('status','approved').order('created_at', { ascending:false }),
     DB.from('contests').select('*').order('created_at'),
     DB.from('events').select('*').order('created_at', { ascending:false }),
     DB.from('money').select('*').order('created_at', { ascending:false }),
     DB.from('resources').select('*').order('created_at', { ascending:false }),
     DB.from('signups').select('*').order('created_at', { ascending:false })
-  ]);
+  ]), 4000);
+  } catch(e){
+    // 网络直接断掉时 SDK 会抛异常而不是返回 error：同样回落快照
+    if (await loadSnapshot()) return;
+    throw e;
+  }
   const err = q.find(x => x.error);
+  if (err && await loadSnapshot()) return;
   if (err) throw new Error(err.error.message || '网络问题');
-  data.members  = q[0].data || [];
-  data.honors   = q[1].data || [];
-  data.contests = q[2].data || [];
-  data.events   = q[3].data || [];
-  data.money    = q[4].data || [];
-  data.resources= q[5].data || [];
-  data.signups  = q[6].data || [];
+  data.members  = lmerge(q[0].data, 'members');
+  // 未审核的只给自己看：别人本地申报的东西不该出现在你的荣誉墙
+  data.honors   = lmerge(q[1].data, 'honors').filter(h => h.status === 'approved' || (me && h.member_id === me.id));
+  data.contests = lmerge(q[2].data, 'contests');
+  data.events   = lmerge(q[3].data, 'events');
+  data.money    = lmerge(q[4].data, 'money');
+  data.resources= lmerge(q[5].data, 'resources');
+  data.signups  = lmerge(q[6].data, 'signups');
 
   // 未通过的记录只在登录后按本人取，别把别人没归档的东西拉进页面
   data.allHonors = data.honors.slice();
@@ -734,21 +817,29 @@ async function doLogin(){
   if (errBox) errBox.textContent = '';
   if (!acc || !pwd){ if (errBox) errBox.textContent = '账号和密码都要填'; return; }
 
-  // 只取这一个账号的行，不把全班 27 人的密码哈希拉进页面
-  const r = await DB.from('members').select('id,name,account,sid,pwd_hash,role,duty').eq('account', acc).limit(1);
-  const m = (r.data && r.data[0]) || null;
-  if (!m){ if (errBox) errBox.textContent = '名单里没有这个账号'; return; }
+  // 接口可用就让数据库校验；静态/断网就回落快照，只核对学号在不在名单里
+  if (!data.members.length){
+    try { await load(); }
+    catch(e){ if (errBox) errBox.textContent = '数据没读到：' + (e.message || '网络问题'); return; }
+  }
+  let m = null;
+  if (SNAP){
+    const h = await sha256(acc);
+    const row = (data.members || []).find(x => x.account_hash === h);
+    if (row) m = { ...row, has_pwd: true };
+  } else {
+    // 密码在数据库里校验：页面既拿不到 pwd_hash，也不自己算「学号后六位」
+    const h = await sha256(pwd);
+    const r = await DB.rpc('login_check', { p_acc: acc, p_hash: h });
+    if (r.error){ if (errBox) errBox.textContent = '登录服务暂时不可用：' + r.error.message; return; }
+    m = (r.data && r.data[0]) || null;
+  }
+  // 账号不存在和密码错误用同一句话，别让人拿它试名单
+  if (!m){ if (errBox) errBox.textContent = '账号或密码不对'; return; }
 
   const btn = $('#gBtn') || document.querySelector('[data-act="submitModal"][data-kind="login"]');
   if (btn) btn.disabled = true;
   try {
-    if (!m.pwd_hash){
-      const def = m.sid ? m.sid.slice(-6) : '000000';
-      if (pwd !== def){ if (errBox) errBox.textContent = '密码不对'; return; }
-    } else {
-      const h = await sha256(pwd);
-      if (h !== m.pwd_hash){ if (errBox) errBox.textContent = '密码不对'; return; }
-    }
     me = m;
     sessionStorage.setItem('cp_show_me', m.id);
     closeModal();
@@ -757,7 +848,7 @@ async function doLogin(){
     hideGate();
     paintAll();
     toast('欢迎回来，' + m.name);
-    if (!m.pwd_hash) openModal({ type:'setpwd', title:'先改掉初始密码' });
+    if (!m.has_pwd) openModal({ type:'setpwd', title:'先改掉初始密码', oldPwd: pwd });
   } catch(e){
     if (errBox) errBox.textContent = '登录失败：' + (e.message || '网络问题');
   } finally {
@@ -850,7 +941,9 @@ function paintMy(){
       <div class="mp-act">
         <button class="mbtn primary" data-act="openSubmit">上传我的荣誉</button>
         <a class="mbtn" href="#myhonors">看我的荣誉</a>
+        ${lcount() ? `<button class="mbtn" data-act="exportLocal">导出本机 ${lcount()} 条</button>` : ''}
       </div>
+      ${lcount() ? `<div class="note" style="margin-top:10px">本机改动 <b>${lcount()}</b> 条：只存在这台设备，别人看不到。导出后发给班委，才算进班级公共数据。<a href="javascript:void(0)" data-act="clearLocal" style="color:var(--red)">清空</a></div>` : ''}
     </div>`;
 }
 
@@ -1238,15 +1331,22 @@ async function submitModal(kind){
   if (kind === 'login'){ await doLogin(); return; }
 
   if (kind === 'setpwd'){
+    if (SNAP){ toast('静态展示版不能改密码，请到官方链接改'); return; }
     if (!me){ toast('先登录'); return; }
     const a = ($('#sp1').value || '').trim(), b = ($('#sp2').value || '').trim();
     const errBox = $('#spErr');
     if (a.length < 6){ if (errBox) errBox.textContent = '至少 6 位'; return; }
     if (a !== b){ if (errBox) errBox.textContent = '两次输入不一致'; return; }
-    const h = await sha256(a);
-    const res = await DB.from('members').update({ pwd_hash: h }).eq('id', me.id);
+    const oldPwd = (modal.oldPwd || '').trim();
+    if (!oldPwd){ if (errBox) errBox.textContent = '原密码丢了，退出重新登录一次'; return; }
+    const res = await DB.rpc('set_pwd', {
+      p_id: me.id,
+      p_old_hash: await sha256(oldPwd),
+      p_new_hash: await sha256(a)
+    });
     if (res.error){ if (errBox) errBox.textContent = '保存失败：' + (res.error.message||'网络问题'); return; }
-    me.pwd_hash = h;
+    if (res.data !== true){ if (errBox) errBox.textContent = '原密码不对，退出重新登录一次'; return; }
+    me.has_pwd = true;
     closeModal(true);
     toast('密码已设置');
     return;
@@ -1265,26 +1365,23 @@ async function submitModal(kind){
       contest: ($('#h_contest').value || '').trim(),
       note: ($('#h_note').value || '').trim()
     };
-    let error = null;
     if (modal.honor && modal.honor.id){
-      // 只允许改自己的：过滤条件里带 member_id，绕不过去
-      const res = await DB.from('honors')
-        .update({ ...payload, status:'pending', reject_note:null })
-        .eq('id', modal.honor.id).eq('member_id', me.id);
-      error = res.error;
+      // 改的是本机记录：云端只读，改动只在这台设备生效
+      ladd({ table:'honors', op:'update', id: modal.honor.id,
+             patch: { ...payload, status:'pending', reject_note:null } });
     } else {
-      const res = await DB.from('honors').insert({
-        id: uid(), ...payload, member_id: me.id,
-        status:'pending', by_name: me.name
-      });
-      error = res.error;
+      const hid = uid();
+      ladd({ table:'honors', op:'insert', id: hid, row: {
+        id: hid, ...payload, member_id: me.id,
+        status:'pending', by_name: me.name,
+        created_at: new Date().toISOString(), photo_has: 0
+      } });
     }
-    if (error){ const e = $('#hErr'); if (e) e.textContent = '保存失败：' + (error.message||'网络问题'); return; }
     closeModal();
     await load();
     await loadMine();
     paintAll();
-    toast('已提交，等班委审');
+    toast('已存到本机，只有你能看到；要进荣誉墙请导出交给班委');
     return;
   }
 
@@ -1296,16 +1393,17 @@ async function submitModal(kind){
     if (dup){ toast('你已经报过名了'); closeModal(); return; }
     const role = ($('#su_role').value || '').trim();
     const note = ($('#su_note').value || '').trim();
-    const res = await DB.from('signups').insert({
-      id: uid(), contest_id: modal.contestId, member_id: me.id, role, note
-    });
-    if (res.error){ const e = $('#suErr'); if (e) e.textContent = '报名失败：' + (res.error.message||'网络问题'); return; }
+    const sid = uid();
+    ladd({ table:'signups', op:'insert', id: sid, row: {
+      id: sid, contest_id: modal.contestId, member_id: me.id, role, note,
+      created_at: new Date().toISOString()
+    } });
     closeModal();
     await load();
     await loadMine();
     paintContests();
     paintMy();
-    toast('报名成功，班委会看到你会什么');
+    toast('已记在本机，只有你能看到；要正式报名请导出交给班委');
     return;
   }
 }
@@ -1332,6 +1430,33 @@ document.addEventListener('click', async function(e){
 
   if (act === 'openLogin'){ openModal({ type:'login', title:'同学登录' }); return; }
   if (act === 'gateLogin'){ await doLogin(); return; }
+  if (act === 'exportLocal'){
+    const log = lread();
+    if (!log.length){ toast('还没有本机改动'); return; }
+    const label = { insert:'新增', update:'修改', delete:'删除' };
+    const lines = log.map((op, i) => {
+      const r = op.row || op.patch || {};
+      const name = r.title || r.name || r.role || op.id;
+      return `${i + 1}. [${label[op.op] || op.op}] ${op.table} · ${name} · ${(op.at || '').slice(0, 16).replace('T', ' ')}`;
+    });
+    const txt = `${me ? me.name : ''} · 本机改动清单\n（只存在我这台设备，麻烦帮我录进班级公共数据）\n\n` +
+      lines.join('\n') + '\n\n--- 原始数据（导入用）---\n' + JSON.stringify(log, null, 1);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+    a.download = `本机改动-${today().replace(/-/g, '')}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(a.href);
+    toast('已导出，把文件发给班委就能录入');
+    return;
+  }
+  if (act === 'clearLocal'){
+    if (!lcount()){ toast('本来就没有本机改动'); return; }
+    if (!confirm(`清空本机 ${lcount()} 条改动？\n\n清完回到云端原始数据，本机录入的内容找不回来了。`)) return;
+    lclear();
+    await load(); await loadMine(); paintAll();
+    toast('本机改动已清空');
+    return;
+  }
   if (act === 'closeModal'){ closeModal(); return; }
   if (act === 'closeModalBg'){
     // 只有点在遮罩空白处才关；点在弹窗内容上不关
@@ -1482,17 +1607,25 @@ function demoData(){
     return;
   }
 
+  // 静态部署时先把快照读进来，登录墙背后也有数据，登录只要认人
+  if (FORCE_SNAP && !data.members.length) await loadSnapshot();
+
   // 未登录：只显示登录墙，连数据都不请求
   const saved = sessionStorage.getItem('cp_show_me');
   if (!saved){ showGate(); return; }
 
   try {
-    // 只查这一个账号，确认人还在名单里
-    const r = await DB.from('members').select('id,name,sex,duty,role,account').eq('id', saved).limit(1);
-    const m = (r.data && r.data[0]) || null;
+    // 只查这一个账号，确认人还在名单里（读脱敏视图，拿不到密码哈希）
+    const r = await DB.from('members_public').select('id,name,sex,duty,role,account').eq('id', saved).limit(1);
+    let m = (r.data && r.data[0]) || null;
+    if (r.error || !m){
+      // 接口不可用（静态托管 / 断网）：加载 data.json，再从快照里认人
+      await load();
+      m = (data.members || []).find(x => x.id === saved) || null;
+    }
     if (!m){ sessionStorage.removeItem('cp_show_me'); showGate(); return; }
     me = m;
-    await load();
+    if (!SNAP) await load();
     await loadMine();
     hideGate();
     paintAll();
