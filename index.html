@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>26 电 1 · 班级中枢</title>
+<style>
+:root{
+  --bg:#f6f6f5; --card:#ffffff; --ink:#16161a; --sub:#6b6b73; --hint:#9a9aa2;
+  --line:#e7e7e5; --line2:#f2f2f0; --red:#d93a2b; --red-soft:#fdecea; --ok:#2f7a4f; --ok-soft:#eaf4ee;
+  --warn:#b0740f; --warn-soft:#fbf2e2;
+  --r:12px; --r-sm:8px;
+  --shadow:0 1px 2px rgba(22,22,26,.04), 0 8px 24px -18px rgba(22,22,26,.25);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+::selection{background:var(--red-soft);color:var(--red)}
+.hide{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+
+/* 数字统一等宽，表格和统计才不会因为字体宽度跳动 */
+.stat .v,.cd .n,td{font-variant-numeric:tabular-nums}
+
+#login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+.lgcard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px 28px 26px;box-shadow:var(--shadow);animation:rise .45s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lgmark{display:flex;align-items:center;gap:9px;margin-bottom:22px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.lgmark b{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.lgmark > span:last-child{font-size:11.5px;color:var(--hint);margin-left:auto}
+.lgcard h1{font-size:22px;font-weight:650;letter-spacing:-.6px;margin:0 0 8px}
+.lgcard p.tip{font-size:12.5px;color:var(--sub);margin:0 0 22px;line-height:1.7}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);outline:none;transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:#d5d5d0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(22,22,26,.07)}
+.field input::placeholder,.field textarea::placeholder{color:#b6b6bd}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:500;transition:background .16s var(--ease),border-color .16s var(--ease),transform .1s var(--ease)}
+.btn:hover{border-color:#cfcfcb;background:#fafaf8}
+.btn:active{transform:scale(.975)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary:hover{background:#2a2a31;border-color:#2a2a31}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{background:var(--red-soft);border-color:#f0c9c4}
+.btn.sm{padding:5px 11px;font-size:12.5px}
+.btn.xs{padding:1px 6px;font-size:11px;border-radius:5px;margin-left:4px;line-height:1.6}
+.sigs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sig{font-size:11.5px;padding:2px 8px;border-radius:20px;background:var(--ok-soft);color:var(--ok)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.err{font-size:12.5px;color:var(--red);margin-top:10px;min-height:18px;line-height:1.5}
+.foot{font-size:11.5px;color:var(--hint);margin-top:18px;line-height:1.8}
+
+/* ---------- 入口封面 ---------- */
+#cover{min-height:100vh;min-height:100dvh;position:relative;overflow-x:hidden;color:var(--ink);
+  background-color:#e7e3da;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)' opacity='0.17'/%3E%3C/svg%3E"),
+    radial-gradient(240px 170px at 13% 24%,rgba(255,255,255,.4),rgba(255,255,255,0) 72%),
+    radial-gradient(280px 200px at 77% 63%,rgba(116,104,82,.08),rgba(116,104,82,0) 72%),
+    radial-gradient(1300px 680px at 50% -10%,rgba(255,255,255,.6),rgba(255,255,255,0) 66%),
+    radial-gradient(1000px 820px at 104% 104%,rgba(106,94,74,.17),rgba(106,94,74,0) 62%);
+  background-size:180px 180px,auto,auto,auto,auto}
+.cvwall{position:relative;width:100%;max-width:1440px;margin:0 auto;height:clamp(740px,90vh,880px);overflow:hidden}
+.ph{--s:1;position:absolute;left:var(--l);top:var(--t);width:calc(var(--w) * var(--s));height:calc((var(--ih) + 26px) * var(--s));
+  display:block;background:#fff;border-radius:2px;padding:calc(6px * var(--s)) calc(6px * var(--s)) calc(20px * var(--s));
+  transform:rotate(var(--r));transform-origin:top center;
+  box-shadow:0 10px 20px -12px rgba(48,42,30,.5),0 1px 2px rgba(48,42,30,.14);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.ph::before{content:"";display:block;height:calc(var(--ih) * var(--s));border-radius:1px;
+  background:linear-gradient(152deg,#f5f4f0 0%,#eae8e2 58%,#e3e0d9 100%);
+  box-shadow:inset 0 0 0 1px rgba(120,112,96,.09)}
+.ph::after{content:"";position:absolute;left:50%;top:-7px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#f4786a,#d13a29 58%,#a42416);
+  box-shadow:0 3px 4px -1px rgba(60,30,20,.42),inset 0 -1px 1px rgba(0,0,0,.24)}
+.ph:nth-child(3n)::after{background:radial-gradient(circle at 34% 28%,#7b7b84,#33333b 58%,#15151a)}
+.ph:hover{transform:rotate(0deg) scale(1.03);box-shadow:0 18px 32px -14px rgba(48,42,30,.55),0 1px 2px rgba(48,42,30,.14);z-index:5}
+.cvhero{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,84%);text-align:center;z-index:4}
+.cvkicker{display:inline-block;font-size:11px;font-weight:500;letter-spacing:2.4px;color:#8d8778;line-height:1.9;
+  border-bottom:1px solid rgba(141,135,120,.34);padding-bottom:5px}
+.cvtitle{font-size:clamp(30px,4.6vw,50px);font-weight:700;letter-spacing:-2.2px;line-height:1.1;margin:20px 0 0;color:#22201b}
+.cvtitle em{font-style:normal;color:var(--red)}
+.cvscroll{display:inline-flex;align-items:center;gap:7px;margin-top:26px;font-size:12px;color:#8d8778;letter-spacing:.4px}
+.cvscroll i{font-style:normal;display:inline-block;animation:bob 1.9s var(--ease) infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.cvpick{position:relative;z-index:6;width:100%;max-width:760px;margin:0 auto;padding:0 clamp(18px,5vw,40px) 56px}
+.ce{position:relative;display:flex;flex-direction:column;width:100%;text-align:left;border:0;font:inherit;
+  transition:transform .22s var(--ease),box-shadow .22s var(--ease)}
+.ce-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ce-tag{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:600}
+.ce-arrow{transition:transform .22s var(--ease)}
+.ce-name{display:block;font-weight:700;letter-spacing:-1.2px;line-height:1.1}
+.ce-desc{display:block;font-weight:400;letter-spacing:.1px}
+.ce.main{background:#fff;border-radius:20px;padding:clamp(24px,3.6vw,36px);cursor:pointer;
+  box-shadow:0 22px 44px -28px rgba(52,44,30,.62),0 2px 0 rgba(196,188,170,.5)}
+.ce.main .ce-tag{color:var(--red)}
+.ce.main .ce-name{font-size:clamp(30px,4.4vw,44px);margin:10px 0 6px;color:#1a1a1e}
+.ce.main .ce-desc{font-size:clamp(13px,1.5vw,14.5px);color:var(--sub)}
+.ce.main:hover{transform:translateY(-4px);box-shadow:0 32px 56px -30px rgba(52,44,30,.7),0 2px 0 rgba(196,188,170,.5)}
+.ce.main:hover .ce-arrow{transform:translateX(4px)}
+.ce.main:active{transform:translateY(-1px)}
+.ce.admin{width:min(392px,100%);margin:14px auto 0;cursor:pointer;padding:15px 20px 16px;border-radius:13px;
+  background:#191920;color:#fff;box-shadow:0 14px 26px -18px rgba(20,18,14,.7)}
+.ce.admin .ce-tag{color:rgba(255,255,255,.42)}
+.ce.admin .ce-name{font-size:16.5px;letter-spacing:-.3px;margin:5px 0 3px;color:#fff}
+.ce.admin .ce-desc{font-size:12px;color:rgba(255,255,255,.5)}
+.ce.admin:hover{transform:translateY(-2px);background:#232330}
+.ce.admin:hover .ce-arrow{transform:translateX(3px)}
+.cvfoot{position:relative;z-index:6;text-align:center;font-size:11px;color:#9a9384;padding:0 20px 34px;margin-top:-24px;letter-spacing:.2px}
+.lgback{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--hint);margin-bottom:18px;background:none;border:0;padding:0;transition:color .16s var(--ease)}
+.lgback:hover{color:var(--ink)}
+@media (max-width:1300px){.ph{--s:.94}}
+@media (max-width:1120px){.ph{--s:.86}}
+@media (max-width:760px){
+  .cvwall{height:max(500px,84vh)}
+  .ph{--s:1;height:calc(var(--ih) + 17px);padding:4px 4px 13px;
+    box-shadow:0 7px 14px -9px rgba(48,42,30,.5),0 1px 1px rgba(48,42,30,.12)}
+  .ph::after{width:10px;height:10px;margin-left:-5px;top:-5px}
+  .cvhero{width:min(420px,88%)}
+  .cvkicker{font-size:10px;letter-spacing:1.5px}
+  .cvtitle{letter-spacing:-1.5px;margin-top:16px}
+  .cvpick{padding-bottom:40px}
+  .ce.main{padding:24px}
+  .ce.admin{width:88%}
+}
+
+#shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh;min-height:100dvh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.side .brand{display:flex;align-items:center;gap:9px;padding:0 8px 22px}
+.side .brand b{font-size:14.5px;font-weight:650;letter-spacing:-.2px}
+.side .brand em{font-style:normal;font-size:11px;color:var(--hint);display:block;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border:0;background:transparent;border-radius:var(--r-sm);font-size:13.5px;color:var(--sub);text-align:left;transition:background .16s var(--ease),color .16s var(--ease)}
+.nav button:hover{background:#f4f4f2;color:var(--ink)}
+.nav button.on{background:var(--ink);color:#fff;font-weight:500}
+.nav .ico{width:15px;text-align:center;opacity:.5;font-size:12px}
+.nav button.on .ico{opacity:.85}
+.sidefoot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.sidefoot .who{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ava{width:26px;height:26px;border-radius:50%;background:#efefec;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--sub);flex:0 0 auto;font-weight:500}
+.sidefoot .nm{font-size:13px;color:var(--ink);font-weight:500;display:block}
+.sidefoot .rl{font-size:11px;color:var(--hint)}
+
+main{padding:30px 32px 64px;max-width:1120px;animation:fade .3s var(--ease) both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.hd h1{font-size:23px;font-weight:650;letter-spacing:-.7px;margin:0 0 5px}
+.hd .sub{font-size:12.5px;color:var(--sub)}
+.hd .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 18px;margin-bottom:16px}
+.card h2{font-size:14px;font-weight:600;letter-spacing:-.1px;margin:0 0 3px}
+.card .csub{font-size:12px;color:var(--hint);margin-bottom:16px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:17px 18px;transition:border-color .18s var(--ease)}
+.stat:hover{border-color:#dcdcd7}
+.stat .k{font-size:11.5px;color:var(--hint);margin-bottom:9px;font-weight:500}
+.stat .v{font-size:30px;font-weight:650;letter-spacing:-1.2px;line-height:1}
+.stat .u{font-size:11.5px;color:var(--hint);margin-left:4px;font-weight:400;letter-spacing:0}
+.stat .d{font-size:11.5px;color:var(--sub);margin-top:9px}
+
+/* 看板顶部提醒条：由真实数据推出 */
+.notice{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
+.ni{font-size:12.5px;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:100px;padding:6px 13px}
+.ni.hot{color:var(--red);background:var(--red-soft);border-color:#f6d7d2}
+
+/* 表格在手机端横向滚动，不挤压列 */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th{text-align:left;font-weight:500;color:var(--hint);font-size:11.5px;padding:0 10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.3px}
+td{padding:12px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .14s var(--ease)}
+tbody tr:hover{background:#fbfbfa}
+.emp{text-align:center;color:var(--hint);font-size:12.5px;padding:36px 10px}
+
+.tag{display:inline-block;padding:3px 9px;border-radius:100px;font-size:11.5px;background:#f2f2f0;color:var(--sub);white-space:nowrap;line-height:1.5}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.ink{background:var(--ink);color:#fff}
+
+.pill{display:inline-flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pill button{padding:6px 13px;border-radius:100px;border:1px solid var(--line);background:#fff;font-size:12.5px;color:var(--sub);transition:all .16s var(--ease)}
+.pill button:hover{border-color:#cfcfcb;color:var(--ink)}
+.pill button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.row{display:flex;gap:12px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.muted{color:var(--sub)}
+.hintline{font-size:12px;color:var(--hint)}
+
+.cd{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line2)}
+.cd:last-child{border-bottom:0}
+.cd .t{font-size:13.5px;font-weight:500;line-height:1.5}
+.cd .m{font-size:11.5px;color:var(--hint);margin-top:4px;line-height:1.6}
+.cd .n{font-size:24px;font-weight:650;letter-spacing:-.8px;min-width:64px;text-align:right;flex:0 0 auto}
+.cd .n small{font-size:11px;font-weight:400;color:var(--hint);margin-left:2px;letter-spacing:0}
+.cd .n.hot{color:var(--red)}
+
+.modal{position:fixed;inset:0;background:rgba(20,20,24,.36);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60;animation:fade .2s var(--ease) both}
+.mbox{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:88vh;max-height:88dvh;overflow:auto;padding:26px;box-shadow:0 24px 60px -24px rgba(22,22,26,.4);animation:pop .26s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.mbox h3{font-size:17px;font-weight:650;letter-spacing:-.3px;margin:0 0 18px}
+.macts{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;padding-top:16px;border-top:1px solid var(--line2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.banner{background:var(--warn-soft);border:1px solid #f0dcb8;color:#6b4708;border-radius:var(--r-sm);padding:12px 14px;font-size:12.5px;line-height:1.7;margin-bottom:16px}
+.banner b{font-weight:600}
+.mb{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:100px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .22s var(--ease),transform .22s var(--ease);z-index:80;box-shadow:0 10px 30px -12px rgba(22,22,26,.5);max-width:calc(100vw - 40px);text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 启动加载态，避免白屏 */
+#boot{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--hint);font-size:13px}
+.spin{width:26px;height:26px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media(max-width:820px){
+  #shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;border-right:0;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:50;display:block;overflow-x:auto;background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}
+  .side .brand,.sidefoot{display:none}
+  .nav{flex-direction:row;gap:4px}
+  .nav button{flex-direction:column;gap:4px;font-size:10.5px;padding:8px 10px;white-space:nowrap;align-items:center;flex:1}
+  .nav .ico{font-size:14px;opacity:.6}
+  main{padding:20px 14px 96px}
+  .grid4{grid-template-columns:1fr 1fr;gap:10px}
+  .grid2{grid-template-columns:1fr}
+  .hd h1{font-size:19px}
+  .hd .acts{width:100%}
+  .hd .acts input{width:100%!important}
+  table{font-size:12.5px}
+  .stat .v{font-size:26px}
+  .mbox{padding:22px 18px;max-height:92dvh}
+  .two{grid-template-columns:1fr}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+/* ============================================================
+   26 电 1 · 班级中枢
+   数据存云端，27 人一人一号（账号=学号），非本班无账号进不来。
+   ============================================================ */
+
+const cloud = WorkBuddyCloud.createWorkBuddyCloud({
+  endpoint: 'https://class-portal-18413.app.workbuddy.host',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: 'wbpk_q3LGNLbB9BhPCaQotqycSE_io2F3W1ZJSZEImkFH4XcTnQMUvy4CKs0'
+});
+const DB = cloud.database;
+
+const LEVELS = ['国家级','省级','校级','院级'];
+const KINDS  = { collective:'集体荣誉', personal:'个人荣誉', achievement:'成果' };
+const EVENT_TYPES = ['活动','其他','请假','晚归','突发','帮扶'];
+
+let db = { members:[], honors:[], contests:[], reports:[], events:[], money:[], resources:[], signups:[] };
+let loadError = null;   // 区分「真的没有数据」和「根本没读到」
+let me = null;
+let ui = { page:'dash', honorKind:'', honorLevel:'', honorState:'', memberQuery:'', modal:null, loading:true };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const today = () => { const d = new Date(); const p = n => String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
+const days = d => Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 86400000);
+const isAdmin = () => me && me.role === 'admin';
+const memberById = id => db.members.find(m => m.id === id);
+const memberName = id => { const m = memberById(id); return m ? m.name : '—'; };
+// 获奖人支持多人：member_id 存逗号分隔，展示时拆回名字顿号相连
+const memberNames = ids => (ids || '').split(',').filter(Boolean).map(id => memberName(id)).join('、');
+const hasMember = (ids, id) => (ids || '').split(',').filter(Boolean).includes(id);
+
+// 证书照片：前端压缩后存 base64。列表接口只拉 photo_has 标志，点查看才按需取大图。
+let _honorPhoto = null;   // 弹窗里新上传、待随表单提交的照片
+function compressImage(file){
+  return new Promise((resolve, reject) => {
+    const rd = new FileReader();
+    rd.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 1280;
+        let w = img.width, h = img.height;
+        if (Math.max(w, h) > MAX){ const k = MAX / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = reject; img.src = rd.result;
+    };
+    rd.onerror = reject; rd.readAsDataURL(file);
+  });
+}
+function bindPhotoInput(inputId, prevId){
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  inp.addEventListener('change', async () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    if (!f.type.startsWith('image/')){ toast('只能传图片'); inp.value = ''; return; }
+    try {
+      _honorPhoto = await compressImage(f);
+      const pv = document.getElementById(prevId);
+      if (pv) pv.innerHTML = `已就绪：<img src="${_honorPhoto}" style="max-width:120px;max-height:80px;border-radius:6px;border:1px solid var(--line)" />（保存时随表单上传）`;
+    } catch(e){ toast('照片读取失败，换一张试试'); }
+  });
+}
+async function fetchHonorPhoto(id){
+  const r = await DB.from('honors').select('photo').eq('id', id).limit(1);
+  const p = r.data && r.data[0] && r.data[0].photo;
+  if (!p){ toast('这张照片没传上来'); return null; }
+  return p;
+}
+function showPhoto(src){
+  let b = document.getElementById('lightbox');
+  if (!b){
+    b = document.createElement('div'); b.id = 'lightbox';
+    b.style.cssText = 'position:fixed;inset:0;background:rgba(10,10,12,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out';
+    b.addEventListener('click', () => b.remove());
+    document.body.appendChild(b);
+  }
+  b.innerHTML = `<img src="${src}" style="max-width:94%;max-height:94%;border-radius:6px" />`;
+}
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+/* 兜底：任何脚本报错把页面搞成空白，都不许留在白屏上 */
+let _rescueCount = 0, _rescueLock = false;
+function rescueView(){
+  if (_rescueLock || _rescueCount >= 3) return;
+  _rescueLock = true;
+  setTimeout(() => { _rescueLock = false; }, 600);
+  let empty = true;
+  try {
+    const app = $('#app');
+    empty = !app || app.innerHTML.trim().length < 20;
+  } catch(_) { empty = true; }
+  if (!empty) return;
+  _rescueCount++;
+  try { if (me) render(); else viewCover(); }
+  catch(_) { try { viewCover(); } catch(__) {} }
+  try { window.scrollTo(0, 0); } catch(_) {}
+}
+window.addEventListener('error', () => setTimeout(rescueView, 0));
+window.addEventListener('unhandledrejection', () => setTimeout(rescueView, 0));
+
+async function sha256(s){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- 数据 ---------- */
+async function loadAll(){
+  const q = await Promise.all([
+    DB.from('members').select('id,name,sex,sid,dorm,room,account,role,duty,ethnicity,birth,phone,grp').order('id'),
+    DB.from('honors').select('id,kind,title,level,date_text,member_id,contest,note,status,by_name,reject_note,photo_has,created_at').order('created_at', { ascending:false }),
+    DB.from('contests').select('*').order('created_at'),
+    DB.from('reports').select('*').order('created_at', { ascending:false }),
+    DB.from('events').select('*').order('created_at', { ascending:false }),
+    DB.from('money').select('*').order('created_at', { ascending:false }),
+    DB.from('resources').select('*').order('created_at', { ascending:false }),
+    DB.from('signups').select('*').order('created_at', { ascending:false })
+  ]);
+  const [m,h,c,r,e,mo,re,sg] = q;
+  const err = q.find(x => x.error);
+  loadError = err ? (err.error.message || '网络问题') : null;
+  if (err) { toast('读取失败：' + loadError); }
+  db = {
+    members: m.data || [], honors: h.data || [], contests: c.data || [],
+    reports: r.data || [], events: e.data || [], money: mo.data || [], resources: re.data || [],
+    signups: sg.data || []
+  };
+}
+
+/* 这些表只有管理员能写。前端隐藏按钮不算权限，真正的闸门在这里。 */
+const ADMIN_TABLES = new Set(['contests', 'reports', 'events', 'money', 'resources']);
+function canWrite(table){
+  if (!me) { toast('请先登录'); return false; }
+  if (ADMIN_TABLES.has(table) && !isAdmin()) { toast('只有班长、团支书、学委能改这里'); return false; }
+  return true;
+}
+
+async function insert(table, row){
+  if (!canWrite(table)) return false;
+  const { error } = await DB.from(table).insert(row);
+  if (error){ toast('保存失败：' + error.message); return false; }
+  return true;
+}
+async function remove(table, id){
+  if (!canWrite(table)) return false;
+  if (table === 'honors' && !isAdmin()){ toast('只有管理员能删除记录'); return false; }
+  const { error } = await DB.from(table).delete().eq('id', id);
+  if (error){ toast('删除失败：' + error.message); return false; }
+  return true;
+}
+async function patch(table, id, obj){
+  if (!me){ toast('请先登录'); return false; }
+  if (table === 'members' && 'role' in obj && !isAdmin()){ toast('只有管理员能改权限'); return false; }
+  // 密码只能改自己的；管理员可以「重置」同学的密码（清空=回到学号后六位初始态）
+  if (table === 'members' && 'pwd_hash' in obj && id !== me.id && !isAdmin()){ toast('只能改自己的密码'); return false; }
+  if (table === 'honors' && !isAdmin()){ toast('只有管理员能审核'); return false; }
+  const { error } = await DB.from(table).update(obj).eq('id', id);
+  if (error){ toast('更新失败：' + error.message); return false; }
+  return true;
+}
+
+/* ---------- 入口选择 ---------- */
+function viewCover(){
+  // [left, top, 宽, 照片区高, 旋转] —— 桌面 27 张，手机 16 张，各自排布
+  const DESK = [
+    ['1.5%','6%','128px','96px','-6deg'],
+    ['10%','19%','96px','72px','4deg'],
+    ['18%','1%','110px','82px','-4deg'],
+    ['28%','11%','92px','70px','5deg'],
+    ['58%','2%','104px','78px','-5deg'],
+    ['66%','12%','118px','88px','3.5deg'],
+    ['78%','1.5%','132px','100px','-4deg'],
+    ['88%','9%','104px','78px','6deg'],
+    ['1%','29%','146px','110px','3deg'],
+    ['9%','47%','100px','126px','-5deg'],
+    ['2%','60%','112px','84px','5.5deg'],
+    ['13.5%','70%','96px','72px','-3deg'],
+    ['79%','27%','140px','106px','-4deg'],
+    ['88.5%','43%','110px','84px','5deg'],
+    ['80%','57%','98px','74px','-6deg'],
+    ['89%','64%','104px','78px','3.5deg'],
+    ['30%','66%','100px','76px','4deg'],
+    ['60%','67%','104px','78px','-3.5deg'],
+    ['21%','19%','94px','74px','4deg'],
+    ['48%','6%','100px','78px','-4deg'],
+    ['24%','44%','92px','72px','4deg'],
+    ['72%','45%','96px','74px','-5deg'],
+    ['1.5%','77%','116px','88px','-5deg'],
+    ['13%','85%','100px','76px','4deg'],
+    ['25%','82%','110px','84px','-2.5deg'],
+    ['36%','88%','92px','70px','5deg'],
+    ['47%','83%','106px','80px','-4deg'],
+    ['58%','87%','96px','72px','3deg'],
+    ['69%','78%','114px','88px','-3deg'],
+    ['81%','87%','100px','76px','5deg'],
+    ['87.5%','78%','118px','90px','-5deg']
+  ];
+  const MOB = [
+    ['1%','4%','66px','50px','-6deg'],
+    ['20%','9%','56px','42px','5deg'],
+    ['40%','4%','52px','38px','-4deg'],
+    ['60%','11%','60px','45px','4deg'],
+    ['80%','5%','55px','41px','-5deg'],
+    ['6%','20%','58px','44px','3deg'],
+    ['76%','22%','54px','40px','-3deg'],
+    ['1%','64%','62px','47px','-5deg'],
+    ['22%','60%','56px','42px','4deg'],
+    ['44%','67%','50px','38px','-3deg'],
+    ['62%','62%','58px','44px','5deg'],
+    ['82%','70%','54px','40px','-4deg'],
+    ['8%','78%','54px','41px','3deg'],
+    ['32%','80%','50px','38px','-4deg'],
+    ['56%','82%','56px','42px','3deg'],
+    ['78%','84%','52px','39px','-5deg']
+  ];
+  const phs = (window.innerWidth <= 760 ? MOB : DESK)
+    .map(([l,t,w,ih,r]) => `<i class="ph" style="--l:${l};--t:${t};--w:${w};--ih:${ih};--r:${r}"></i>`).join('');
+
+  $('#app').innerHTML = `
+  <div id="cover">
+    <div class="cvwall">
+      ${phs}
+      <div class="cvhero">
+        <span class="cvkicker">2026 级 · 电气工程及其自动化 · 国际班一班</span>
+        <h1 class="cvtitle">班级数字工作站<em>.</em></h1>
+        <span class="cvscroll">向下滑 · 选入口 <i>↓</i></span>
+      </div>
+    </div>
+    <div class="cvpick">
+      <button class="ce main" data-act="pickShow">
+        <span class="ce-row"><span class="ce-tag">使用端</span><span class="ce-arrow">→</span></span>
+        <span class="ce-name">班级名片</span>
+        <span class="ce-desc">请同学们用学号登录</span>
+      </button>
+      <button class="ce admin" data-act="pickAdmin">
+        <span class="ce-row"><span class="ce-tag">管理端</span><span class="ce-arrow">→</span></span>
+        <span class="ce-name">班级中枢</span>
+        <span class="ce-desc">请管理人员用学号登录</span>
+      </button>
+    </div>
+    <div class="cvfoot">账号就是学号 · 初始密码是学号后六位</div>
+  </div>`;
+}
+
+/* ---------- 登录 ---------- */
+function viewLogin(msg, canRetry){
+  $('#app').innerHTML = `
+  <div id="login">
+    <div class="lgcard">
+      <button class="lgback" data-act="backCover">← 换一个入口</button>
+      <div class="lgmark"><span class="dot"></span><b>26 电 1 · 班级中枢</b><span>v1.3</span></div>
+      <h1>管理端登录</h1>
+      <p class="tip">这里只给<b>团支书、班长、学委</b>三个人用。账号是学号，初始密码是学号后六位。</p>
+      <div class="field"><label>账号</label><input id="acc" autocomplete="username" placeholder="3126009929" /></div>
+      <div class="field"><label>密码</label><input id="pwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>
+      <button class="btn primary" style="width:100%;margin-top:6px" data-act="doLogin">进入</button>
+      ${canRetry ? `<button class="btn" style="width:100%;margin-top:8px" data-act="retryBoot">重新连接</button>` : ''}
+      <div class="err" id="lgErr">${esc(msg || '')}</div>
+      <div class="foot">名单外的同学没有这里的入口，请用「使用端 · 班级名片」。</div>
+    </div>
+  </div>`;
+  setTimeout(() => { const el = $('#acc'); if (el) el.focus(); }, 60);
+}
+
+async function doLogin(){
+  const acc = ($('#acc').value || '').trim();
+  const pwd = ($('#pwd').value || '').trim();
+  const errBox = $('#lgErr');
+  errBox.textContent = '';
+  if (!acc || !pwd){ errBox.textContent = '账号和密码都要填'; return; }
+
+  // 只取这一个账号的行，不把全班 27 人的密码哈希拉进页面
+  const r = await DB.from('members').select('id,name,sex,sid,dorm,room,account,role,duty,pwd_hash').eq('account', acc).limit(1);
+  const m = (r.data && r.data[0]) || null;
+  if (!m){ errBox.textContent = '名单里没有这个账号'; return; }
+
+  // 管理端只给三位管理者：团支书、班长、学委。其他同学即使有账号也进不来。
+  if (m.role !== 'admin'){
+    errBox.textContent = '管理端只对团支书、班长、学委开放。你去「班级名片」用这个账号就行。';
+    return;
+  }
+
+  const btn = document.querySelector('[data-act="doLogin"]');
+  btn.disabled = true;
+  try {
+    if (!m.pwd_hash){
+      // 没设过密码：只校验初始密码。校验通过后必须立刻设新密码——
+      // 否则「学号后六位」这个全班都知道的规则，等于谁都能登录谁的账号。
+      const def = m.sid ? m.sid.slice(-6) : '000000';
+      if (pwd !== def){ errBox.textContent = '密码不对'; return; }
+    } else {
+      const h = await sha256(pwd);
+      if (h !== m.pwd_hash){ errBox.textContent = '密码不对'; return; }
+    }
+    // 封面是秒开的，数据可能还在路上；进管理端前确保数据就绪
+    if (!db.members.length){
+      await loadAll();
+      if (loadError){ errBox.textContent = '数据没读到：' + loadError + '，稍后再试'; return; }
+    }
+    me = m;
+    sessionStorage.setItem('cp_me', m.id);
+    ui.page = 'dash';
+    render();
+    if (!m.pwd_hash) openModal({ type:'setpwd', title:'先改掉初始密码' });
+  } catch(e){
+    errBox.textContent = '登录失败：' + (e.message || '网络问题');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function logout(){
+  me = null;
+  sessionStorage.removeItem('cp_me');
+  // 退出＝回封面。弹窗、遮罩、滚动位置必须一起复位，
+  // 少清一样，退出后就会停在“一层空壳”上，看起来像整屏白掉。
+  try { ui.modal = null; renderModal(); } catch(_) {}
+  viewCover();
+  try { window.scrollTo(0, 0); } catch(_) {}
+}
+
+/* ---------- 外壳 ---------- */
+const PAGES = [
+  ['dash','看板','◆'], ['members','成员','○'], ['honors','荣誉','▲'],
+  ['timeline','大事记','✦'], ['contests','竞赛','◎'], ['ledger','台账','▤'], ['resources','资源','▣'], ['settings','设置','⚙']
+];
+
+function render(){
+  if (!me){ viewLogin(); return; }
+  const nav = PAGES.map(([k,label,ico]) =>
+    `<button class="${ui.page===k?'on':''}" data-act="go" data-page="${k}"><span class="ico">${ico}</span>${label}</button>`
+  ).join('');
+
+  $('#app').innerHTML = `
+  <div id="shell">
+    <aside class="side">
+      <div class="brand"><span class="dot"></span><span><b>班级中枢</b><em>26 电 1 · 国际班</em></span></div>
+      <nav class="nav">${nav}</nav>
+      <div class="sidefoot">
+        <div class="who">
+          <span class="ava">${esc(me.name.slice(-2))}</span>
+          <span><span class="nm">${esc(me.name)}</span><span class="rl">${isAdmin()?'管理员':'同学'}</span></span>
+        </div>
+        <a class="btn sm" style="width:100%;margin-bottom:6px;text-decoration:none" href="./show.html" target="_blank" rel="noopener">对外名片 ↗</a>
+        <button class="btn sm" style="width:100%" data-act="logout">退出</button>
+      </div>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <div id="modalWrap"></div>`;
+
+  renderPage();
+  renderModal();
+}
+
+function renderPage(){
+  const main = $('#main');
+  if (!main) return;
+  const map = { dash:pageDash, members:pageMembers, honors:pageHonors, timeline:pageTimeline, contests:pageContests, ledger:pageLedger, resources:pageResources, settings:pageSettings };
+  main.innerHTML = (map[ui.page] || pageDash)();
+}
+
+/* ---------- 看板 ---------- */
+function pageDash(){
+  const total = db.members.length;
+  const approved = db.honors.filter(h => h.status === 'approved');
+  const nat = approved.filter(h => h.level === '国家级' || h.level === '省级').length;
+  const covered = new Set(approved.filter(h => h.member_id).map(h => h.member_id)).size;
+  const rate = total ? Math.round(covered / total * 100) : 0;
+
+  const soon = db.contests.filter(c => c.reg_end)
+    .sort((a,b) => new Date(a.reg_end) - new Date(b.reg_end))
+    .filter(c => days(c.reg_end) > -3).slice(0, 4);
+
+  const recent = db.honors.slice(0, 5);
+  const pend = db.honors.filter(h => h.status === 'pending').length;
+  const evMonth = db.events.filter(e => (e.date_text||'').slice(0,7) === today().slice(0,7)).length;
+
+  const cdHtml = soon.length ? soon.map(c => {
+    const d = days(c.reg_end);
+    return `<div class="cd">
+      <div><div class="t">${esc(c.name)}</div><div class="m">${esc(c.lv)} · 报名截止 ${esc(c.reg_end)}</div></div>
+      <div class="n ${d<=30?'hot':''}">${d}<small>天</small></div>
+    </div>`;
+  }).join('') : `<div class="emp">还没有赛事倒计时</div>`;
+
+  const rcHtml = recent.length ? recent.map(h => `<div class="cd">
+      <div><div class="t">${esc(h.title)}</div><div class="m">${esc(h.kind==='collective' ? '全班' : (h.member_id ? memberNames(h.member_id) : '集体'))} · ${esc(h.level)}</div></div>
+      <div class="hintline">${esc(h.date_text||'')}</div>
+    </div>`).join('') : `<div class="emp">还没有录入荣誉</div>`;
+
+  // 提醒全部由真实数据推出，不写死待办，免得看起来像系统生成的其实是静态文字
+  const hints = [];
+  if (pend) hints.push({ t:`有 ${pend} 条荣誉等你审`, hot:true });
+  const rej = db.honors.filter(h => h.status === 'rejected').length;
+  if (rej) hints.push({ t:`${rej} 条被退回，等同学改完再审`, hot:true });
+  const closingSoon = db.contests.filter(c => c.reg_end && days(c.reg_end) >= 0 && days(c.reg_end) <= 14).length;
+  if (closingSoon) hints.push({ t:`${closingSoon} 个赛事在 14 天内截止`, hot:true });
+  if (db.signups.length) hints.push({ t:`${db.signups.length} 人次报名了竞赛`, hot:false });
+  if (!evMonth) hints.push({ t:'本月还没有台账记录', hot:false });
+  if (!db.honors.length) hints.push({ t:'荣誉库是空的，先把 9 月以来的奖补录进去', hot:true });
+  if (!hints.length) hints.push({ t:'没有待办提醒', hot:false });
+
+  return `
+  <div class="hd">
+    <div><h1>看板</h1><div class="sub">${today()} · 班上 ${total} 人</div></div>
+    <div class="acts">
+      <button class="btn" data-act="go" data-page="contests">赛事倒计时</button>
+      <button class="btn primary" data-act="openHonor">录入荣誉</button>
+    </div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:16px">
+    <div class="stat"><div class="k">荣誉与成果</div><div class="v">${approved.length}<span class="u">项</span></div><div class="d">另有 ${pend} 条待审</div></div>
+    <div class="stat"><div class="k">国省级</div><div class="v">${nat}<span class="u">项</span></div><div class="d">目标 ≥ 15 项（大二末）</div></div>
+    <div class="stat"><div class="k">获奖覆盖率</div><div class="v">${rate}<span class="u">%</span></div><div class="d">${covered} / ${total} 人</div></div>
+    <div class="stat"><div class="k">本月台账</div><div class="v">${evMonth}<span class="u">条</span></div><div class="d">周清月结</div></div>
+  </div>
+
+  <div class="notice">${hints.map(h => `<span class="ni ${h.hot?'hot':''}">${esc(h.t)}</span>`).join('')}</div>
+
+  <div class="grid2">
+    <div class="card"><h2>赛事倒计时</h2><div class="csub">按报名截止排序，不是新闻列表</div>${cdHtml}</div>
+    <div class="card"><h2>最近录入</h2><div class="csub">荣誉拿到就该录，隔半年就记不清</div>${rcHtml}</div>
+  </div>
+
+  <div class="card">
+    <h2>固定节奏</h2><div class="csub">下面这四条是班委的周期动作，不随数据变化</div>
+    <div class="row wrap" style="gap:10px">
+      <span class="tag">宿舍安全排查 · 每月 1 次</span>
+      <span class="tag">班委站会 · 每周 15 分钟</span>
+      <span class="tag">台账周清 · 周五</span>
+      <span class="tag">团日 · 每月 1 次</span>
+    </div>
+  </div>`;
+}
+
+/* ---------- 成员 ---------- */
+function pageMembers(){
+  const q = ui.memberQuery.trim();
+  const list = db.members.filter(m => !q || m.name.includes(q) || (m.sid||'').includes(q) || (m.dorm||'').includes(q));
+
+  const rows = list.map(m => {
+    const hc = db.honors.filter(h => h.member_id === m.id && h.status === 'approved').length;
+    return `<tr>
+      <td><span class="mb"><span class="ava">${esc(m.name.slice(-2))}</span><b style="font-weight:500">${esc(m.name)}</b></span></td>
+      <td class="muted">${esc(m.sid || '—')}</td>
+      <td class="muted">${esc(m.dorm || '')}</td>
+      <td>${m.grp ? `<span class="tag ink">第 ${m.grp} 组</span>` : `<span class="muted">—</span>`}</td>
+      <td>${m.duty ? `<span class="tag ink">${esc(m.duty)}</span>` : `<span class="muted">—</span>`}</td>
+      <td>${hc ? `<span class="tag ok">${hc} 项</span>` : `<span class="muted">—</span>`}</td>
+      <td style="text-align:right"><button class="btn sm" data-act="openMember" data-id="${m.id}">档案</button>
+        ${isAdmin() && m.id !== me.id ? `<button class="btn sm danger" data-act="resetPwd" data-id="${m.id}" data-name="${esc(m.name)}">重置密码</button>` : ''}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="7" class="emp">没有匹配的人</td></tr>`;
+
+  const grps = {};
+  db.members.forEach(m => { const g = m.grp || 0; (grps[g] = grps[g] || []).push(m); });
+  const grpHtml = Object.keys(grps).map(Number).sort((a,b) => a - b).filter(g => g > 0).map(g => {
+    const ms = grps[g];
+    const leaders = ms.filter(x => x.duty).map(x => x.duty + ' ' + x.name);
+    return `<div class="cd">
+      <div><div class="t">第 ${g} 学习小组</div><div class="m">${ms.length} 人 · ${ms.map(x => esc(x.name)).join('、')}${leaders.length ? ' · ' + esc(leaders.join('，')) : ''}</div></div>
+      <span class="tag ${leaders.length ? 'ok' : ''}">${leaders.length ? leaders.length + ' 名班委' : '无班委'}</span>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="hd">
+    <div><h1>成员</h1><div class="sub">${db.members.length} 人 · 一人一档，其他数据都挂在这里</div></div>
+    <div class="acts"><input style="padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:190px" placeholder="搜姓名/学号/宿舍" data-act="searchMember" value="${esc(q)}" /></div>
+  </div>
+
+  <div class="card">
+    <div class="tw"><table><thead><tr><th>姓名</th><th>学号</th><th>宿舍</th><th>小组</th><th>职务</th><th>荣誉</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>学习小组</h2><div class="csub">按宿舍划分，共 ${Object.keys(grps).filter(g => Number(g) > 0).length} 个小组</div>
+    ${grpHtml || '<div class="emp">还没分组</div>'}
+  </div>`;
+}
+
+/* ---------- 大事记 ---------- */
+function pageTimeline(){
+  const items = [];
+  db.honors.forEach(h => {
+    if (h.status !== 'approved') return;
+    const who = h.kind === 'collective' ? '全班' : (h.member_id ? memberNames(h.member_id) : '未注明');
+    items.push({ date: h.date_text || '', title: h.title,
+      meta: [KINDS[h.kind] || h.kind, h.level, who, h.contest].filter(Boolean).join(' · '), tag: '荣誉' });
+  });
+  // 只收「活动 / 其他」类事件；请假、晚归、突发、帮扶是内部记录，不上大事记
+  db.events
+    .filter(e => e.type === '活动' || e.type === '其他')
+    .forEach(e => {
+      items.push({ date: e.date_text || '', title: e.content || e.type,
+        meta: [e.handler].filter(Boolean).join(' · '), tag: e.type });
+    });
+
+  items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const rows = items.map(i => `<div class="cd">
+      <div><div class="t">${esc(i.title)}</div><div class="m">${esc(i.meta)}</div></div>
+      <div style="text-align:right"><span class="tag">${esc(i.tag)}</span><div class="m" style="margin-top:4px">${esc(i.date || '时间待补')}</div></div>
+    </div>`).join('') || `<div class="emp">还没有记录。荣誉审核通过、台账记了「活动」，都会自动进这条时间线。</div>`;
+
+  return `
+  <div class="hd">
+    <div><h1>大事记</h1><div class="sub">和名片页同一条时间线：已归档荣誉 + 「活动/其他」类台账，按时间倒序</div></div>
+    <div class="acts"><button class="btn" data-act="go" data-page="ledger">去台账记一条</button></div>
+  </div>
+  <div class="card"><h2>时间轴</h2><div class="csub">${items.length} 条 · 最新的在最上面</div>${rows}</div>`;
+}
+
+/* ---------- 荣誉 ---------- */
+function honorStatusTag(h){
+  if (h.status === 'approved') return `<span class="tag ok">已归档</span>`;
+  if (h.status === 'rejected') return `<span class="tag red">退回待改</span>`;
+  return `<span class="tag warn">待审</span>`;
+}
+
+function pageHonors(){
+  let list = db.honors.slice();
+  if (!isAdmin()) list = list.filter(h => h.status === 'approved' || hasMember(h.member_id, me.id));
+  if (ui.honorKind) list = list.filter(h => h.kind === ui.honorKind);
+  if (ui.honorLevel) list = list.filter(h => h.level === ui.honorLevel);
+  if (ui.honorState) list = list.filter(h => (h.status || 'pending') === ui.honorState);
+
+  const rows = list.map(h => `<tr>
+      <td><div style="font-weight:500">${esc(h.title)}${h.photo_has ? ` <button class="btn xs" data-act="viewPhoto" data-id="${h.id}" title="查看证书照片">📷</button>` : ''}</div><div class="hintline">${esc(h.contest||'')}</div>${h.reject_note ? `<div class="hintline" style="color:var(--red)">退回说明：${esc(h.reject_note)}</div>` : ''}</td>
+      <td class="muted">${esc(KINDS[h.kind] || h.kind || '')}</td>
+      <td>${h.level === '国家级' || h.level === '省级' ? `<span class="tag red">${esc(h.level)}</span>` : `<span class="tag">${esc(h.level||'')}</span>`}</td>
+      <td class="muted">${h.kind === 'collective' ? '全班' : (h.member_id ? esc(memberNames(h.member_id)) : '未注明')}</td>
+      <td class="muted">${esc(h.date_text||'')}</td>
+      <td>${honorStatusTag(h)}</td>
+      <td style="text-align:right;white-space:nowrap">${isAdmin() && h.status !== 'approved' ? `<button class="btn sm" data-act="approveHonor" data-id="${h.id}">通过</button>` : ''}${isAdmin() ? `<button class="btn sm" data-act="editHonor" data-id="${h.id}">改</button> <button class="btn sm" data-act="rejectHonor" data-id="${h.id}">退回</button> <button class="btn sm danger" data-act="delHonor" data-id="${h.id}">删</button>` : ''}</td>
+    </tr>`).join('') || `<tr><td colspan="7" class="emp">还没有记录</td></tr>`;
+
+  const kindPill = [['','全部'],['collective','集体'],['personal','个人'],['achievement','成果']]
+    .map(([k,l]) => `<button class="${ui.honorKind===k?'on':''}" data-act="filterKind" data-v="${k}">${l}</button>`).join('');
+  const lvPill = [['','全部级别']].concat(LEVELS.map(l => [l,l]))
+    .map(([k,l]) => `<button class="${ui.honorLevel===k?'on':''}" data-act="filterLevel" data-v="${k}">${l}</button>`).join('');
+  const stPill = [['','全部状态'],['pending','待审'],['rejected','退回待改'],['approved','已归档']]
+    .map(([k,l]) => `<button class="${ui.honorState===k?'on':''}" data-act="filterState" data-v="${k}">${l}</button>`).join('');
+
+  const pend = db.honors.filter(h => h.status === 'pending').length;
+  const rej = db.honors.filter(h => h.status === 'rejected').length;
+
+  return `
+  <div class="hd">
+    <div><h1>荣誉与成果</h1><div class="sub">集体荣誉、个人荣誉、成果，一个表三种类型</div></div>
+    <div class="acts"><button class="btn" data-act="exportHonors">⇩ 导出 Excel</button><button class="btn primary" data-act="openHonor">＋ 录入</button></div>
+  </div>
+
+  <div class="banner">级别和赛事名必须从下拉里选，别手打。手打的下场是明年统计不出「国省级一共多少项」，只能一条条数。${pend || rej ? `　<strong>现在有 ${pend} 条待审、${rej} 条被退回等同学改。</strong>` : ''}</div>
+
+  <div class="card">
+    <div class="pill">${kindPill}</div>
+    <div class="pill">${lvPill}</div>
+    <div class="pill">${stPill}</div>
+    <div class="tw"><table><thead><tr><th>名称</th><th>类型</th><th>级别</th><th>获奖人</th><th>时间</th><th>状态</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+  </div>`;
+}
+
+/* ---------- 竞赛 ---------- */
+function pageContests(){
+  const list = db.contests.slice().sort((a,b) => new Date(a.reg_end||'2099-01-01') - new Date(b.reg_end||'2099-01-01'));
+  const rows = list.map(c => {
+    const d = c.reg_end ? days(c.reg_end) : null;
+    const cls = d === null ? '' : (d < 0 ? 'muted' : d <= 30 ? 'n hot' : 'n');
+    const label = d === null ? '—' : (d < 0 ? '已截止' : d + '<small>天</small>');
+    const signs = db.signups.filter(s => s.contest_id === c.id);
+    const roleSet = (c.roles || '').split(/[·,，\/\s]+/).filter(Boolean);
+    const gotRoles = new Set(signs.map(s => s.role).filter(Boolean));
+    const missing = roleSet.filter(r => !gotRoles.has(r));
+    const signHtml = signs.length
+      ? `<div class="sigs">${signs.map(s => `<span class="sig">${esc(memberName(s.member_id))}${s.role ? ' · ' + esc(s.role) : ''}${isAdmin() ? ` <button class="btn xs danger" data-act="delSignup" data-id="${s.id}">×</button>` : ''}</span>`).join('')}</div>`
+      : `<div class="hintline" style="margin-top:6px">还没有同学报名</div>`;
+    const missHtml = missing.length
+      ? `<div class="hintline" style="margin-top:6px;color:var(--red)">还缺：${missing.map(esc).join(' · ')}</div>`
+      : (roleSet.length ? `<div class="hintline" style="margin-top:6px;color:var(--ok)">角色已配齐</div>` : '');
+    return `<div class="cd">
+      <div>
+        <div class="t">${esc(c.name)} ${c.lv==='国家级'||c.lv==='省级'?`<span class="tag red">${esc(c.lv)}</span>`:`<span class="tag">${esc(c.lv||'')}</span>`}</div>
+        <div class="m">${esc(c.when_text||'')} · 需要 ${esc(c.roles||'不限')} · 报名截止 ${esc(c.reg_end||'待定')}</div>
+        ${c.source ? `<div class="m">来源：${esc(c.source)}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--red)">官方通知 ↗</a>` : ''}</div>` : ''}
+        ${c.note ? `<div class="m" style="color:#b0740f">${esc(c.note)}</div>` : ''}
+        ${signHtml}${missHtml}
+      </div>
+      <div class="${cls}">${label}</div>
+    </div>`;
+  }).join('') || `<div class="emp">没有赛事</div>`;
+
+  const repHtml = db.reports.map(r => `<div class="cd">
+      <div><div class="t">${esc(r.month||'')} 月报</div>
+      <div class="m">${esc(r.new_event||'')}</div>
+      <div class="m">${esc(r.reminder||'')}</div>
+      <div class="m">${esc(r.review||'')}</div></div>
+      ${isAdmin()?`<button class="btn sm" data-act="delReport" data-id="${r.id}">删</button>`:''}
+    </div>`).join('') || `<div class="emp">还没有月报。每月一期，只写三条。</div>`;
+
+  const totalSign = db.signups.length;
+
+  return `
+  <div class="hd">
+    <div><h1>竞赛管理</h1><div class="sub">在这里发布和维护赛事；同学在名片页看到的就是这里的数据</div></div>
+    <div class="acts">${isAdmin()?`<button class="btn" data-act="openContest">＋ 赛事</button><button class="btn primary" data-act="openReport">＋ 月报</button>`:''}</div>
+  </div>
+
+  <div class="banner">这里是<b>发布端</b>，不是展示端。同学看到的竞赛日历在名片页：<a href="./show.html#contests" target="_blank" rel="noopener" style="color:var(--red)">打开对外竞赛日历 ↗</a>。${totalSign ? `　全班已有 ${totalSign} 人次报名。` : ''}</div>
+
+  <div class="grid2">
+    <div class="card"><h2>倒计时</h2><div class="csub">按报名截止排序 · 下面直接能看到谁报了、还缺什么角色</div>${rows}</div>
+    <div class="card"><h2>月报归档</h2><div class="csub">一期只写三条：新赛事 / 报名提醒 / 复盘</div>${repHtml}</div>
+  </div>`;
+}
+
+/* ---------- 台账 ---------- */
+function pageLedger(){
+  const evRows = db.events.slice(0, 40).map(e => `<tr>
+      <td class="muted">${esc(e.date_text||'')}</td>
+      <td><span class="tag">${esc(e.type||'')}</span></td>
+      <td>${esc(e.member_id ? memberName(e.member_id) : '—')}</td>
+      <td>${esc(e.content||'')}</td>
+      <td class="muted">${esc(e.handler||'')}</td>
+    </tr>`).join('') || `<tr><td colspan="5" class="emp">还没有记录</td></tr>`;
+
+  const inc = db.money.filter(m => m.dir === 'in').reduce((s,m) => s + Number(m.amount||0), 0);
+  const out = db.money.filter(m => m.dir === 'out').reduce((s,m) => s + Number(m.amount||0), 0);
+  const moneyRows = db.money.map(m => `<tr>
+      <td class="muted">${esc(m.date_text||'')}</td>
+      <td>${m.dir === 'in' ? `<span class="tag ok">收</span>` : `<span class="tag red">支</span>`}</td>
+      <td>¥ ${esc(m.amount||0)}</td><td>${esc(m.desc_text||'')}</td>
+    </tr>`).join('') || `<tr><td colspan="4" class="emp">还没有流水</td></tr>`;
+
+  return `
+  <div class="hd">
+    <div><h1>台账</h1><div class="sub">周清月结。没有留痕的动作等于没做</div></div>
+    <div class="acts">${isAdmin()?`<button class="btn primary" data-act="openEvent">＋ 记一条</button>`:''}</div>
+  </div>
+
+  <div class="card">
+    <h2>事件</h2><div class="csub">请假 · 晚归 · 突发 · 活动 · 帮扶</div>
+    <div class="tw"><table><thead><tr><th>日期</th><th>类型</th><th>涉及</th><th>情况</th><th>经手</th></tr></thead><tbody>${evRows}</tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>班费</h2><div class="csub">收 ${inc} 元 · 支 ${out} 元 · 余 ${inc-out} 元</div>
+    <div class="tw"><table><thead><tr><th>日期</th><th>方向</th><th>金额</th><th>说明</th></tr></thead><tbody>${moneyRows}</tbody></table></div>
+    ${isAdmin()?`<div style="margin-top:12px"><button class="btn sm" data-act="openMoney">＋ 记一笔</button></div>`:''}
+  </div>`;
+}
+
+/* ---------- 资源 ---------- */
+function pageResources(){
+  const rows = db.resources.map(r => `<tr>
+      <td><span class="tag">${esc(r.cat||'')}</span></td>
+      <td>${esc(r.title||'')}</td>
+      <td class="muted">${esc(r.where_text||'')}</td>
+      <td class="muted">${esc(r.by_name||'')}</td>
+      <td style="text-align:right">${isAdmin()?`<button class="btn sm" data-act="delResource" data-id="${r.id}">删</button>`:''}</td>
+    </tr>`).join('') || `<tr><td colspan="5" class="emp">还没有条目</td></tr>`;
+
+  return `
+  <div class="hd">
+    <div><h1>资源库</h1><div class="sub">只记「东西在哪」，文件本身放云盘</div></div>
+    <div class="acts">${isAdmin()?`<button class="btn primary" data-act="openResource">＋ 加一条</button>`:''}</div>
+  </div>
+  <div class="card">
+    <h2>五个分类</h2><div class="csub">课程笔记 · 电赛资料 · 历年真题 · 用电安全 · 电力英语</div>
+    <div class="tw"><table><thead><tr><th>分类</th><th>名称</th><th>位置</th><th>提供人</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>`;
+}
+
+/* ---------- 设置 ---------- */
+function pageSettings(){
+  const admins = db.members.filter(m => m.role === 'admin');
+  const noSid = db.members.filter(m => !m.sid);
+  const rows = db.members.map(m => `<tr>
+      <td>${esc(m.name)}</td>
+      <td class="muted">${esc(m.account)}</td>
+      <td>${m.role === 'admin' ? `<span class="tag ink">管理员</span>` : `<span class="tag">同学</span>`}</td>
+      <td class="muted">${esc(m.duty || '—')}</td>
+      <td style="text-align:right">
+        ${isAdmin() && m.id !== me.id ? `<button class="btn sm" data-act="toggleAdmin" data-id="${m.id}">${m.role==='admin'?'取消管理':'设为管理'}</button>` : ''}
+      </td>
+    </tr>`).join('');
+
+  return `
+  <div class="hd"><div><h1>设置</h1><div class="sub">管理员 ${admins.length} 人 · 全站账号 ${db.members.length} 个</div></div></div>
+
+  ${noSid.length ? `<div class="banner" style="background:var(--red-soft);border-color:#f0c9c4;color:#8f2a1e"><b>有 ${noSid.length} 人缺学号：</b>${noSid.map(m => esc(m.name)).join('、')}。账号暂时用姓名，初始密码 000000。补学号后我在后台改。</div>` : ''}
+
+  <div class="card">
+    <h2>改密码</h2><div class="csub">初始密码是学号后六位，建议第一次登录就换掉</div>
+    <div class="two">
+      <div class="field"><label>新密码</label><input id="np1" type="password" placeholder="至少 6 位" /></div>
+      <div class="field"><label>再输一次</label><input id="np2" type="password" /></div>
+    </div>
+    <button class="btn primary" data-act="changePwd">保存新密码</button>
+  </div>
+
+  <div class="card">
+    <h2>账号与权限</h2><div class="csub">管理端只对<b>团支书、班长、学委</b>三人开放。其他同学有账号，但只能登录「班级名片」那一页。</div>
+    <div class="tw"><table><thead><tr><th>姓名</th><th>账号</th><th>身份</th><th>职务</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>班级名片</h2><div class="csub">给同学用的一页：必须登录才能进，进去之后只能看和提交自己的东西。这里录的荣誉会自动出现在那边，不用做两遍。</div>
+    <div class="row wrap"><a class="btn" href="./show.html" target="_blank" rel="noopener" style="text-decoration:none">打开名片页 ↗</a></div>
+  </div>`;
+}
+
+/* ---------- 弹窗 ---------- */
+function renderModal(){
+  const wrap = $('#modalWrap');
+  if (!wrap) return;
+  if (!ui.modal){ wrap.innerHTML = ''; return; }
+  const m = ui.modal;
+  let body = '';
+
+  if (m.type === 'honor'){
+    const checks = db.members.map(x => `<label style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 6px 0;font-size:13px"><input type="checkbox" class="h_mem" value="${x.id}" />${esc(x.name)}</label>`).join('');
+    body = `
+      <div class="field"><label>类型</label><select id="h_kind">
+        <option value="personal">个人荣誉</option><option value="achievement">成果（竞赛/论文/专利）</option><option value="collective">集体荣誉</option>
+      </select></div>
+      <div class="field"><label>名称</label><input id="h_title" placeholder="全国大学生电子设计竞赛 省二等奖" /></div>
+      <div class="two">
+        <div class="field"><label>级别</label><select id="h_level">${LEVELS.map(l => `<option>${l}</option>`).join('')}</select></div>
+        <div class="field"><label>时间</label><input id="h_date" type="date" value="${today()}" /></div>
+      </div>
+      <div class="field"><label>获奖人（勾选一个或多个；集体荣誉不用勾）</label><div style="max-height:130px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:9px 10px">${checks}</div></div>
+      <div class="field"><label>赛事 / 项目名</label><input id="h_contest" placeholder="电赛 / 智能车 / 大创 / 蓝桥杯" /></div>
+      <div class="field"><label>备注</label><textarea id="h_note" rows="2" placeholder="证书编号、排名、指导老师"></textarea></div>
+      <div class="field"><label>证书照片（可选，自动压缩）</label><input id="h_photo" type="file" accept="image/*" /><div id="h_photoPrev" class="hintline" style="margin-top:6px"></div></div>`;
+    setTimeout(() => bindPhotoInput('h_photo', 'h_photoPrev'), 0);
+  }
+
+  if (m.type === 'member'){
+    const mm = memberById(m.id);
+    const hs = db.honors.filter(h => hasMember(h.member_id, m.id));
+    body = `
+      <div class="mb" style="margin-bottom:16px">
+        <span class="ava" style="width:38px;height:38px;font-size:13px">${esc(mm.name.slice(-2))}</span>
+        <span><b style="font-size:16px">${esc(mm.name)}</b><div class="hintline">${esc(mm.sid || '学号待补')} · ${esc(mm.dorm||'')}${mm.phone ? ` · 📞 ${esc(mm.phone)}` : ''}</div></span>
+      </div>
+      <div class="row wrap" style="gap:8px;margin-bottom:14px">
+        <span class="tag">${esc(mm.sex||'')}</span>
+        <span class="tag">${esc(mm.duty || '无职务')}</span>
+        ${mm.grp ? `<span class="tag ink">第 ${mm.grp} 学习小组</span>` : ''}
+        ${mm.ethnicity ? `<span class="tag">${esc(mm.ethnicity)}</span>` : ''}
+        ${mm.birth ? `<span class="tag">${esc(mm.birth)}</span>` : ''}
+        <span class="tag">${esc(mm.room||'')}</span>
+        <span class="tag ${hs.length?'ok':''}">${hs.length} 项荣誉</span>
+      </div>
+      ${hs.length ? hs.map(h => `<div class="cd"><div><div class="t">${esc(h.title)}</div><div class="m">${esc(h.level)} · ${esc(h.date_text||'')} · ${h.kind==='collective' ? '全班' : (h.member_id ? esc(memberNames(h.member_id)) : '未注明')}</div></div></div>`).join('') : '<div class="emp">还没有荣誉记录</div>'}`;
+  }
+
+  if (m.type === 'setpwd'){
+    body = `
+      <div class="hintline" style="margin-bottom:12px">你的初始密码是学号后六位——<b>班上任何人都知道这个规则</b>，所以第一次登录必须改成只有你自己知道的密码。</div>
+      <div class="field"><label>新密码（至少 6 位）</label><input id="sp1" type="password" autocomplete="new-password" /></div>
+      <div class="field"><label>再输一次</label><input id="sp2" type="password" autocomplete="new-password" /></div>
+      <div class="err" id="spErr"></div>`;
+  }
+
+  if (m.type === 'reject'){
+    const h = db.honors.find(x => x.id === m.id);
+    body = `
+      <div class="hintline" style="margin-bottom:12px">退回「${esc(h ? h.title : '')}」给 ${esc(h && h.member_id ? memberName(h.member_id) : '提交人')}，并写清楚要改什么。同学在名片页会看到这段说明。</div>
+      <div class="field"><label>退回说明（同学能看到）</label><textarea id="rj_note" rows="3" placeholder="例如：证书上是校级不是省级，请改成「校级」；比赛名称要写全称。"></textarea></div>`;
+  }
+
+  if (m.type === 'editHonor'){
+    const h = db.honors.find(x => x.id === m.id) || {};
+    const chosen = (h.member_id || '').split(',').filter(Boolean);
+    const checks = db.members.map(x => `<label style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 6px 0;font-size:13px"><input type="checkbox" class="e_mem" value="${x.id}"${chosen.includes(x.id) ? ' checked' : ''} />${esc(x.name)}</label>`).join('');
+    body = `
+      <div class="field"><label>类型</label><select id="e_kind">
+        <option value="personal"${h.kind==='personal'?' selected':''}>个人荣誉</option>
+        <option value="achievement"${h.kind==='achievement'?' selected':''}>成果（竞赛/论文/专利）</option>
+        <option value="collective"${h.kind==='collective'?' selected':''}>集体荣誉</option>
+      </select></div>
+      <div class="field"><label>名称</label><input id="e_title" value="${esc(h.title||'')}" /></div>
+      <div class="two">
+        <div class="field"><label>级别</label><select id="e_level">${LEVELS.map(l => `<option${l===h.level?' selected':''}>${l}</option>`).join('')}</select></div>
+        <div class="field"><label>时间</label><input id="e_date" type="date" value="${esc(h.date_text||today())}" /></div>
+      </div>
+      <div class="field"><label>获奖人（勾选一个或多个；集体荣誉不用勾）</label><div style="max-height:130px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:9px 10px">${checks}</div></div>
+      <div class="field"><label>赛事 / 项目名</label><input id="e_contest" value="${esc(h.contest||'')}" /></div>
+      <div class="field"><label>备注</label><textarea id="e_note" rows="2">${esc(h.note||'')}</textarea></div>
+      <div class="field"><label>证书照片（重新选择则替换原图）</label><input id="e_photo" type="file" accept="image/*" /><div id="e_photoPrev" class="hintline" style="margin-top:6px">${h.photo_has ? '已存有证书照片，重新选择可替换' : ''}</div></div>`;
+    setTimeout(() => bindPhotoInput('e_photo', 'e_photoPrev'), 0);
+  }
+
+  if (m.type === 'contest'){
+    body = `
+      <div class="field"><label>赛事名</label><input id="c_n" placeholder="全国大学生电子设计竞赛" /></div>
+      <div class="two">
+        <div class="field"><label>级别</label><select id="c_lv">${LEVELS.map(l => `<option>${l}</option>`).join('')}</select></div>
+        <div class="field"><label>报名截止</label><input id="c_end" type="date" /></div>
+      </div>
+      <div class="field"><label>比赛时间</label><input id="c_when" placeholder="2027-08 国赛" /></div>
+      <div class="field"><label>需要什么角色</label><input id="c_roles" placeholder="硬件 · 软件 · 报告" /></div>
+      <div class="field"><label>信息来源</label><input id="c_source" placeholder="哪个官网 / 哪条通知，如：全国电赛组委会官网" /></div>
+      <div class="field"><label>来源链接</label><input id="c_url" placeholder="https://…（可选，同学可直接点开核实）" /></div>`;
+  }
+
+  if (m.type === 'report'){
+    body = `
+      <div class="field"><label>月份</label><input id="r_month" type="month" value="${today().slice(0,7)}" /></div>
+      <div class="field"><label>① 一条新赛事</label><input id="r_new" /></div>
+      <div class="field"><label>② 一条报名提醒</label><input id="r_rem" /></div>
+      <div class="field"><label>③ 一条复盘</label><input id="r_rev" /></div>`;
+  }
+
+  if (m.type === 'event'){
+    const opts = db.members.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+    body = `
+      <div class="two">
+        <div class="field"><label>日期</label><input id="e_date" type="date" value="${today()}" /></div>
+        <div class="field"><label>类型</label><select id="e_type">${EVENT_TYPES.map(t => `<option>${t}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>涉及谁</label><select id="e_member"><option value="">不指定</option>${opts}</select></div>
+      <div class="field"><label>情况</label><textarea id="e_desc" rows="3" placeholder="发生了什么、怎么处理的"></textarea></div>
+      <div class="field"><label>经手人</label><input id="e_handler" value="${esc(me.name)}" /></div>`;
+  }
+
+  if (m.type === 'money'){
+    body = `
+      <div class="two">
+        <div class="field"><label>日期</label><input id="f_date" type="date" value="${today()}" /></div>
+        <div class="field"><label>方向</label><select id="f_dir"><option value="out">支出</option><option value="in">收入</option></select></div>
+      </div>
+      <div class="field"><label>金额</label><input id="f_amt" type="number" placeholder="0" /></div>
+      <div class="field"><label>说明</label><input id="f_desc" /></div>`;
+  }
+
+  if (m.type === 'resource'){
+    body = `
+      <div class="field"><label>分类</label><select id="s_cat">${['课程笔记','电赛资料','历年真题','用电安全','电力英语'].map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>名称</label><input id="s_title" placeholder="电路期末重点整理" /></div>
+      <div class="field"><label>在哪</label><input id="s_where" placeholder="云盘路径 / 群文件 / 纸质在谁那" /></div>`;
+  }
+
+  // 强制改密码时不给「取消」，也不许点遮罩关闭
+  const forced = m.type === 'setpwd';
+  wrap.innerHTML = `<div class="modal"${forced ? '' : ' data-act="closeModalBg"'}>
+    <div class="mbox">
+      <h3>${esc(m.title || '')}</h3>${body}
+      <div class="macts">
+        ${forced ? '' : '<button class="btn" data-act="closeModal">取消</button>'}
+        <button class="btn primary" data-act="submitModal" data-kind="${m.type}">${m.type==='member'?'关闭':'保存'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openModal(o){ _honorPhoto = null; ui.modal = o; renderModal(); }
+function closeModal(force){
+  // 强制改密码的弹窗不许跳过（但改完密码后要能关）
+  if (!force && ui.modal && ui.modal.type === 'setpwd') return;
+  ui.modal = null; renderModal();
+}
+
+/* ---------- 提交 ---------- */
+async function submitModal(kind){
+  if (kind === 'member'){ closeModal(); return; }
+  const m = ui.modal || {};
+  let ok = false;
+
+  if (kind === 'honor'){
+    const title = ($('#h_title').value || '').trim();
+    if (!title){ toast('名称不能空'); return; }
+    const memberIds = [...document.querySelectorAll('.h_mem:checked')].map(x => x.value).join(',');
+    ok = await insert('honors', {
+      id: uid(), kind: $('#h_kind').value, title,
+      level: $('#h_level').value, date_text: $('#h_date').value,
+      member_id: memberIds || null,
+      contest: ($('#h_contest').value || '').trim(),
+      note: ($('#h_note').value || '').trim(),
+      photo: _honorPhoto,
+      photo_has: _honorPhoto ? 1 : 0,
+      status: isAdmin() ? 'approved' : 'pending',
+      by_name: me.name
+    });
+    _honorPhoto = null;
+  }
+  if (kind === 'setpwd'){
+    const a = ($('#sp1').value || '').trim(), b = ($('#sp2').value || '').trim();
+    const errBox = $('#spErr');
+    if (a.length < 6){ if (errBox) errBox.textContent = '至少 6 位'; return; }
+    if (a !== b){ if (errBox) errBox.textContent = '两次输入不一致'; return; }
+    const h = await sha256(a);
+    if (await patch('members', me.id, { pwd_hash: h })){
+      me = memberById(me.id);
+      closeModal(true);
+      await loadAll();
+      renderPage();
+      toast('密码已设置');
+    }
+    return;
+  }
+  if (kind === 'reject'){
+    const note = ($('#rj_note').value || '').trim();
+    if (!note){ toast('写清楚要改什么，不然同学看不懂'); return; }
+    ok = await patch('honors', m.id, { status:'rejected', reject_note: note });
+  }
+  if (kind === 'editHonor'){
+    const title = ($('#e_title').value || '').trim();
+    if (!title){ toast('名称不能空'); return; }
+    const memberIds = [...document.querySelectorAll('.e_mem:checked')].map(x => x.value).join(',');
+    const obj = {
+      kind: $('#e_kind').value, title,
+      level: $('#e_level').value, date_text: $('#e_date').value,
+      member_id: memberIds || null,
+      contest: ($('#e_contest').value || '').trim(),
+      note: ($('#e_note').value || '').trim()
+    };
+    if (_honorPhoto){ obj.photo = _honorPhoto; obj.photo_has = 1; }
+    ok = await patch('honors', m.id, obj);
+    _honorPhoto = null;
+  }
+  if (kind === 'contest'){
+    const n = ($('#c_n').value || '').trim();
+    if (!n){ toast('赛事名不能空'); return; }
+    ok = await insert('contests', { id: uid(), name: n, lv: $('#c_lv').value, reg_end: $('#c_end').value,
+      when_text: ($('#c_when').value||'').trim(), roles: ($('#c_roles').value||'').trim(), note:'',
+      source: ($('#c_source').value||'').trim(), url: ($('#c_url').value||'').trim() });
+  }
+  if (kind === 'report'){
+    ok = await insert('reports', { id: uid(), month: $('#r_month').value,
+      new_event: ($('#r_new').value||'').trim(), reminder: ($('#r_rem').value||'').trim(), review: ($('#r_rev').value||'').trim() });
+  }
+  if (kind === 'event'){
+    const desc = ($('#e_desc').value || '').trim();
+    if (!desc){ toast('情况不能空'); return; }
+    ok = await insert('events', { id: uid(), date_text: $('#e_date').value, type: $('#e_type').value,
+      member_id: $('#e_member').value || null, content: desc, handler: ($('#e_handler').value||'').trim() });
+  }
+  if (kind === 'money'){
+    const amt = Number($('#f_amt').value || 0);
+    if (!amt){ toast('金额不能空'); return; }
+    ok = await insert('money', { id: uid(), date_text: $('#f_date').value, dir: $('#f_dir').value, amount: amt, desc_text: ($('#f_desc').value||'').trim() });
+  }
+  if (kind === 'resource'){
+    const t = ($('#s_title').value || '').trim();
+    if (!t){ toast('名称不能空'); return; }
+    ok = await insert('resources', { id: uid(), cat: $('#s_cat').value, title: t, where_text: ($('#s_where').value||'').trim(), by_name: me.name });
+  }
+
+  if (ok){
+    await loadAll();
+    closeModal();
+    renderPage();
+    toast('已保存');
+  }
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click', async function(e){
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+
+  // 隐藏按钮不等于权限。这些动作一律在这里再拦一道。
+  const ADMIN_ACTS = new Set(['openContest','openReport','openEvent','openMoney','openResource',
+    'approveHonor','delHonor','delReport','delResource','toggleAdmin','rejectHonor','editHonor','delSignup','resetPwd','exportHonors']);
+  if (ADMIN_ACTS.has(act) && !isAdmin()){ toast('只有管理员能做这个操作'); return; }
+  // 未登录也能用的动作：只有登录和入口切换
+  const PUBLIC_ACTS = new Set(['doLogin','retryBoot','pickAdmin','pickShow','backCover']);
+  if (!PUBLIC_ACTS.has(act) && !me){ toast('请先登录'); return; }
+
+  if (act === 'doLogin') doLogin();
+  else if (act === 'retryBoot') location.reload();
+  else if (act === 'pickAdmin') viewLogin();
+  else if (act === 'pickShow') location.href = './show.html';
+  else if (act === 'backCover') viewCover();
+  else if (act === 'logout') logout();
+  else if (act === 'go'){
+    ui.page = el.dataset.page;
+    render();
+    // 切页顺手把云端数据重新拉一遍。同学随时可能提交新荣誉，
+    // 不刷新的话管理员会盯着旧数据以为没人提交。
+    loadAll().then(() => renderPage()).catch(()=>{});
+  }
+  else if (act === 'openHonor') openModal({ type:'honor', title:'录入荣誉' });
+  else if (act === 'viewPhoto'){
+    const p = await fetchHonorPhoto(el.dataset.id);
+    if (p) showPhoto(p);
+  }
+  else if (act === 'exportHonors'){
+    const rows = [['赛事/项目','荣誉名称','级别','类型','获奖人员','日期','状态','备注']];
+    db.honors.forEach(h => rows.push([
+      h.contest || '', h.title || '', h.level || '', KINDS[h.kind] || h.kind || '',
+      h.kind === 'collective' ? '全班' : (memberNames(h.member_id) || '未注明'),
+      h.date_text || '', h.status === 'approved' ? '已归档' : (h.status === 'rejected' ? '退回待改' : '待审'),
+      h.note || ''
+    ]));
+    const csv = '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `班级荣誉-${today().replace(/-/g, '')}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(a.href);
+    toast('已导出 CSV，用 Excel 打开就是表格');
+  }
+  else if (act === 'openMember') openModal({ type:'member', title:'成员档案', id: el.dataset.id });
+  else if (act === 'resetPwd'){
+    const id = el.dataset.id, nm = el.dataset.name;
+    if (id === me.id){ toast('改自己的密码请去「设置」页'); return; }
+    if (!confirm(`确定重置 ${nm} 的密码？\n\n重置后他用「学号后六位」登录，登录时必须设新密码。`)) return;
+    if (await patch('members', id, { pwd_hash: null })){
+      toast(`已重置 ${nm} 的密码，让他用学号后六位登录`);
+    }
+  }
+  else if (act === 'openContest') openModal({ type:'contest', title:'添加赛事' });
+  else if (act === 'openReport') openModal({ type:'report', title:'写一期月报' });
+  else if (act === 'openEvent') openModal({ type:'event', title:'记一条台账' });
+  else if (act === 'openMoney') openModal({ type:'money', title:'记一笔班费' });
+  else if (act === 'openResource') openModal({ type:'resource', title:'添加资源' });
+  else if (act === 'closeModal') closeModal();
+  else if (act === 'closeModalBg'){
+    // 只有点在遮罩空白处才关；点在弹窗内容上不关
+    if (e.target === el) closeModal();
+  }
+  else if (act === 'submitModal') submitModal(el.dataset.kind);
+  else if (act === 'approveHonor'){
+    if (await patch('honors', el.dataset.id, { status:'approved', reject_note:null })){ await loadAll(); renderPage(); toast('已归档'); }
+  }
+  else if (act === 'rejectHonor'){
+    openModal({ type:'reject', title:'退回让同学改', id: el.dataset.id });
+  }
+  else if (act === 'editHonor'){
+    openModal({ type:'editHonor', title:'修改内容', id: el.dataset.id });
+  }
+  else if (act === 'delSignup'){
+    if (confirm('移除这条报名？') && await remove('signups', el.dataset.id)){ await loadAll(); renderPage(); toast('已移除'); }
+  }
+  else if (act === 'filterKind'){ ui.honorKind = el.dataset.v; renderPage(); }
+  else if (act === 'filterLevel'){ ui.honorLevel = el.dataset.v; renderPage(); }
+  else if (act === 'filterState'){ ui.honorState = el.dataset.v; renderPage(); }
+  else if (act === 'toggleAdmin'){
+    const m = memberById(el.dataset.id);
+    if (!m) return;
+    const admins = db.members.filter(x => x.role === 'admin');
+    if (m.role === 'admin'){
+      if (admins.length <= 1){ toast('至少要留一个管理员，否则没人能进管理端'); return; }
+      if (confirm('把 ' + m.name + ' 降为普通同学？他就进不了管理端了。')){
+        if (await patch('members', m.id, { role: 'member' })){ await loadAll(); me = memberById(me.id); render(); }
+      }
+    } else {
+      if (admins.length >= 3){ toast('管理端固定三人：团支书、班长、学委'); return; }
+      if (confirm('把 ' + m.name + ' 加进管理端？他能改全站数据。')){
+        if (await patch('members', m.id, { role: 'admin' })){ await loadAll(); me = memberById(me.id); render(); }
+      }
+    }
+  }
+  else if (act === 'delHonor'){
+    const h = db.honors.find(x => x.id === el.dataset.id);
+    if (h && confirm('删掉「' + h.title + '」？删了找不回来。')){
+      if (await remove('honors', h.id)){ await loadAll(); renderPage(); toast('已删除'); }
+    }
+  }
+  else if (act === 'delReport'){ if (confirm('删掉这期月报？') && await remove('reports', el.dataset.id)){ await loadAll(); renderPage(); } }
+  else if (act === 'delResource'){ if (confirm('删掉这条资源？') && await remove('resources', el.dataset.id)){ await loadAll(); renderPage(); } }
+  else if (act === 'exportCSV') exportCSV();
+  else if (act === 'changePwd'){
+    const a = ($('#np1').value || '').trim(), b = ($('#np2').value || '').trim();
+    if (a.length < 6){ toast('至少 6 位'); return; }
+    if (a !== b){ toast('两次输入不一致'); return; }
+    const h = await sha256(a);
+    if (await patch('members', me.id, { pwd_hash: h })){ me.pwd_hash = h; await loadAll(); me = memberById(me.id); toast('密码已改'); render(); }
+  }
+});
+
+document.addEventListener('input', function(e){
+  const el = e.target.closest('[data-act="searchMember"]');
+  if (el){
+    ui.memberQuery = el.value;
+    const main = $('#main');
+    if (main && ui.page === 'members'){
+      main.innerHTML = pageMembers();
+      const box = main.querySelector('[data-act="searchMember"]');
+      if (box){ box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+    }
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && $('#pwd')) doLogin();
+  if (e.key === 'Escape' && ui.modal && ui.modal.type !== 'setpwd') closeModal();
+});
+
+/* ---------- 启动 ---------- */
+(async function boot(){
+  // 封面立刻出来，不等数据库；数据在背后并行拉，点哪个入口都不卡
+  viewCover();
+  try {
+    await loadAll();
+  } catch(e){
+    loadError = loadError || (e.message || '网络问题');
+  }
+  // 同一标签页里已经登录过的管理员，刷新后直接回看板，不用再选一次
+  const saved = sessionStorage.getItem('cp_me');
+  if (saved){
+    const m = memberById(saved);
+    if (m && m.role === 'admin'){ me = m; ui.page = 'dash'; render(); return; }
+    sessionStorage.removeItem('cp_me');
+  }
+})();
+</script>
+</body>
+</html>
