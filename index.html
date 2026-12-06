@@ -623,7 +623,7 @@ function viewCover(){
       <button class="ce main" data-act="pickShow">
         <span class="ce-row"><span class="ce-tag">使用端</span><span class="ce-arrow">→</span></span>
         <span class="ce-name">班级名片</span>
-        <span class="ce-desc">${FORCE_SNAP ? '填姓名就能进' : '请同学们用学号登录'}</span>
+        <span class="ce-desc">${FORCE_SNAP ? '填学号就能进' : '请同学们用学号登录'}</span>
       </button>
       <button class="ce admin" data-act="pickAdmin">
         <span class="ce-row"><span class="ce-tag">管理端</span><span class="ce-arrow">→</span></span>
@@ -643,15 +643,17 @@ function viewLogin(msg, canRetry){
       <button class="lgback" data-act="backCover">← 换一个入口</button>
       <div class="lgmark"><span class="dot"></span><b>26 电 1 · 班级中枢</b><span>v1.3</span></div>
       <h1>管理端登录</h1>
-      <p class="tip">${(SNAP || FORCE_SNAP) ? '当前是<b>静态展示版</b>：没有服务器，填<b>姓名</b>就能进，改的东西只存在这台设备。' : '这里只给<b>团支书、班长、学委</b>三个人用。账号是学号，初始密码是学号后六位。'}</p>
+      <p class="tip">${(SNAP || FORCE_SNAP) ? '当前是<b>静态展示版</b>：没有服务器，填<b>学号</b>核对名单，能看的内容都已脱敏；改的东西只存在这台设备。' : '这里只给<b>团支书、班长、学委</b>三个人用。账号是学号，初始密码是学号后六位。'}</p>
       ${(SNAP || FORCE_SNAP)
-        ? `<div class="field"><label>姓名</label><input id="acc" autocomplete="off" placeholder="王一锐" /></div>`
+        ? `<div class="field"><label>学号</label><input id="acc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="3126009929" /></div>`
         : `<div class="field"><label>账号</label><input id="acc" autocomplete="username" placeholder="3126009929" /></div>
       <div class="field"><label>密码</label><input id="pwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>`}
       <button class="btn primary" style="width:100%;margin-top:6px" data-act="doLogin">进入</button>
       ${canRetry ? `<button class="btn" style="width:100%;margin-top:8px" data-act="retryBoot">重新连接</button>` : ''}
       <div class="err" id="lgErr">${esc(msg || '')}</div>
-      <div class="foot">名单外的同学没有这里的入口，请用「使用端 · 班级名片」。</div>
+      <div class="foot">${(SNAP || FORCE_SNAP)
+        ? '名单外的同学没有这里的入口，请用「使用端 · 班级名片」。'
+        : '忘了密码？找团支书、班长或学委在「成员」里点一下重置，会回到学号后六位。'}</div>
     </div>
   </div>`;
   setTimeout(() => { const el = $('#acc'); if (el) el.focus(); }, 60);
@@ -663,7 +665,7 @@ async function doLogin(){
   const pwd = pwdEl ? (pwdEl.value || '').trim() : '';
   const errBox = $('#lgErr');
   errBox.textContent = '';
-  if (!acc || (!SNAP && !pwd)){ errBox.textContent = SNAP ? '先填你的姓名' : '账号和密码都要填'; return; }
+  if (!acc || (!SNAP && !pwd)){ errBox.textContent = SNAP ? '先填你的学号（10 位）' : '账号和密码都要填'; return; }
 
   const btn = document.querySelector('[data-act="doLogin"]');
   btn.disabled = true;
@@ -676,8 +678,12 @@ async function doLogin(){
 
     let m = null;
     if (SNAP){
-      // 静态展示版只认人：快照里不放任何能反推学号的校验材料，姓名对得上就进
-      const row = (db.members || []).find(x => (x.name || '').trim() === acc);
+      // 静态展示版没有后端，比的不是密码，而是「这个学号在不在名单里」。
+      // 快照里的学号本身是打码的（3126****29），所以只按同样的规则打码后比对，
+      // 不在快照里多存任何能反推学号的材料。
+      const sid = acc.replace(/\D/g, '');
+      const mask = sid.length === 10 ? sid.slice(0, 4) + '****' + sid.slice(-2) : '';
+      const row = mask ? (db.members || []).find(x => (x.sid || '') === mask || (x.account || '') === mask) : null;
       if (row) m = { ...row, has_pwd: true };
     } else {
       // 密码校验放在数据库里：页面拿不到 pwd_hash，也没法改 JS 绕过规则
@@ -685,9 +691,15 @@ async function doLogin(){
       const r = await DB.rpc('login_check', { p_acc: acc, p_hash: h });
       if (r.error){ errBox.textContent = '登录服务暂时不可用：' + r.error.message; return; }
       m = (r.data && r.data[0]) || null;
+      // 锁定行：id 为空但带 locked_until，说明密码连错 5 次被锁了
+      if (m && !m.id){
+        const t = new Date(m.locked_until);
+        errBox.textContent = '密码连错 5 次，已锁到 ' + t.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) + '。急着用就让班委重置。';
+        return;
+      }
     }
     // 账号不存在和密码错误用同一句话，免得被人拿来试出谁的学号在名单里
-    if (!m){ errBox.textContent = SNAP ? '名单里没有这个姓名，检查一下是不是写错了' : '账号或密码不对'; return; }
+    if (!m){ errBox.textContent = SNAP ? '名单里没有这个学号，检查一下是不是多打或少打了' : '账号或密码不对'; return; }
 
     // 管理端只给三位管理者：团支书、班长、学委。其他同学即使有账号也进不来。
     if (m.role !== 'admin'){
@@ -1424,10 +1436,21 @@ document.addEventListener('click', async function(e){
   }
   else if (act === 'openMember') openModal({ type:'member', title:'成员档案', id: el.dataset.id });
   else if (act === 'resetPwd'){
+    if (SNAP){ toast('静态展示版没有后端，重置不了。去官方链接操作'); return; }
     const nm = el.dataset.name || '这位同学';
-    // 网页端不再能改别人的密码：纯前端没法证明「你是管理员」，
-    // 这条写操作已经从数据库权限里收回，只能由管理员在后台清空 pwd_hash。
-    toast(`网页端已关闭重置。${nm} 忘了密码，请在数据库后台清空他的 pwd_hash`);
+    const tid = el.dataset.id;
+    if (!tid) return;
+    const my = prompt('把 ' + nm + ' 的密码重置成「学号后六位」？\n\n这一步需要确认是你本人操作，请输入你自己的密码：');
+    if (my === null) return;
+    if (!my.trim()){ toast('要输你自己的密码才能重置'); return; }
+    const res = await DB.rpc('admin_reset_pwd', {
+      p_admin_id: me.id,
+      p_admin_hash: await sha256(my.trim()),
+      p_target_id: tid
+    });
+    if (res.error){ toast('重置失败：' + res.error.message); return; }
+    if (res.data !== true){ toast('你自己的密码不对，没改成'); return; }
+    toast('已重置：' + nm + ' 现在用「学号后六位」登录，进去会要求他自己改密码');
   }
   else if (act === 'openContest') openModal({ type:'contest', title:'添加赛事' });
   else if (act === 'openReport') openModal({ type:'report', title:'写一期月报' });

@@ -381,7 +381,7 @@ footer .r a:hover{color:var(--ink)}
       <div class="field"><label>密码</label><input id="gPwd" type="password" autocomplete="current-password" placeholder="学号后六位" /></div>
       <div class="err" id="gErr"></div>
       <button class="mbtn primary" id="gBtn" style="width:100%;justify-content:center;margin-top:4px">进入</button>
-      <div class="gfoot">第一次登录会要求你改密码——初始密码全班都知道，改完才算安全。</div>
+      <div class="gfoot">第一次登录会要求你改密码——初始密码全班都知道，改完才算安全。忘了密码就找团支书、班长或学委重置。</div>
     </div>
   </div>
 </div>
@@ -817,19 +817,21 @@ function paintSnapGate(){
   if (!SNAP && !FORCE_SNAP) return;
   const g = $('#gate'); if (!g) return;
   const tip = g.querySelector('.gtip');
-  if (tip) tip.innerHTML = '这一页是给本班同学用的<b>班级名片</b>。静态版没有服务器，填<b>你的姓名</b>就能进，名单外的名字进不来。';
+  if (tip) tip.innerHTML = '这一页是给本班同学用的<b>班级名片</b>。静态版没有服务器，填<b>学号</b>核对名单，能看的内容都已脱敏。';
   const acc = $('#gAcc');
   if (acc){
     const f = acc.closest('.field');
     const lab = f ? f.querySelector('label') : null;
-    if (lab) lab.textContent = '姓名';
-    acc.placeholder = '王一锐';
+    if (lab) lab.textContent = '学号';
+    acc.placeholder = '3126009929';
     acc.setAttribute('autocomplete', 'off');
+    acc.setAttribute('inputmode', 'numeric');
+    acc.setAttribute('maxlength', '10');
   }
   const pf = $('#gPwd') ? $('#gPwd').closest('.field') : null;
   if (pf) pf.style.display = 'none';
   const foot = g.querySelector('.gfoot');
-  if (foot) foot.textContent = '静态展示版只能认人、不能设密码；换设备要重新填一次姓名。';
+  if (foot) foot.textContent = '静态展示版只核学号在不在名单里，不校验密码；换设备要重新填一次。';
 }
 function showGate(){
   const g = $('#gate'), a = $('#app');
@@ -881,7 +883,7 @@ async function doLogin(){
   const pwd = pwdEl ? (pwdEl.value || '').trim() : '';
   const errBox = $('#gErr') || $('#lgErr');
   if (errBox) errBox.textContent = '';
-  if (!acc || (!SNAP && !pwd)){ if (errBox) errBox.textContent = SNAP ? '先填你的姓名' : '账号和密码都要填'; return; }
+  if (!acc || (!SNAP && !pwd)){ if (errBox) errBox.textContent = SNAP ? '先填你的学号（10 位）' : '账号和密码都要填'; return; }
 
   // 接口可用就让数据库校验；静态/断网就回落快照，只核对姓名在不在名单里
   if (!data.members.length){
@@ -890,8 +892,11 @@ async function doLogin(){
   }
   let m = null;
   if (SNAP){
-    // 静态版只认人：快照里没有任何可反推学号的校验材料，所以姓名对得上就进
-    const row = (data.members || []).find(x => (x.name || '').trim() === acc);
+    // 静态版没有后端，比的不是密码，而是「这个学号在不在名单里」。
+    // 快照里的学号本身是打码的（3126****29），按同样规则打码后比对，不多存任何材料。
+    const sid = acc.replace(/\D/g, '');
+    const mask = sid.length === 10 ? sid.slice(0, 4) + '****' + sid.slice(-2) : '';
+    const row = mask ? (data.members || []).find(x => (x.sid || '') === mask || (x.account || '') === mask) : null;
     if (row) m = { ...row, has_pwd: true };
   } else {
     // 密码在数据库里校验：页面既拿不到 pwd_hash，也不自己算「学号后六位」
@@ -899,9 +904,15 @@ async function doLogin(){
     const r = await DB.rpc('login_check', { p_acc: acc, p_hash: h });
     if (r.error){ if (errBox) errBox.textContent = '登录服务暂时不可用：' + r.error.message; return; }
     m = (r.data && r.data[0]) || null;
+    // 锁定行：id 为空但带 locked_until，说明密码连错 5 次被锁了
+    if (m && !m.id){
+      const t = new Date(m.locked_until);
+      if (errBox) errBox.textContent = '密码连错 5 次，已锁到 ' + t.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) + '。急着用就让班委重置。';
+      return;
+    }
   }
   // 账号不存在和密码错误用同一句话，别让人拿它试名单
-  if (!m){ if (errBox) errBox.textContent = SNAP ? '名单里没有这个姓名，检查一下是不是写错了' : '账号或密码不对'; return; }
+  if (!m){ if (errBox) errBox.textContent = SNAP ? '名单里没有这个学号，检查一下是不是多打或少打了' : '账号或密码不对'; return; }
 
   const btn = $('#gBtn') || document.querySelector('[data-act="submitModal"][data-kind="login"]');
   if (btn) btn.disabled = true;
@@ -1007,6 +1018,7 @@ function paintMy(){
       <div class="mp-act">
         <button class="mbtn primary" data-act="openSubmit">上传我的荣誉</button>
         <a class="mbtn" href="#myhonors">看我的荣誉</a>
+        ${(SNAP || FORCE_SNAP) ? '' : `<button class="mbtn" data-act="openSetPwd">改密码</button>`}
         ${lcount() ? `<button class="mbtn" data-act="exportLocal">导出本机 ${lcount()} 条</button>` : ''}
       </div>
       ${lcount() ? `<div class="note" style="margin-top:10px">本机改动 <b>${lcount()}</b> 条：只存在这台设备，别人看不到。导出后发给班委，才算进班级公共数据。<a href="javascript:void(0)" data-act="clearLocal" style="color:var(--red)">清空</a></div>` : ''}
@@ -1328,8 +1340,8 @@ function renderModal(){
   let body = '';
   if (modal.type === 'login'){
     body = SNAP ? `
-      <p class="tip">静态展示版没有密码：填<b>你的姓名</b>就能进，名单外的名字进不来。</p>
-      <div class="field"><label>姓名</label><input id="lgAcc" autocomplete="off" placeholder="王一锐" /></div>
+      <p class="tip">静态展示版没有密码：填<b>学号</b>核对名单，能看的内容都已脱敏。</p>
+      <div class="field"><label>学号</label><input id="lgAcc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="3126009929" /></div>
       <div class="err" id="lgErr"></div>`
     : `
       <p class="tip">账号是学号，初始密码是学号后六位。名单外的人没有入口。</p>
@@ -1338,8 +1350,10 @@ function renderModal(){
       <div class="err" id="lgErr"></div>`;
   }
   if (modal.type === 'setpwd'){
+    const forced = !!modal.oldPwd;
     body = `
-      <p class="tip">你的初始密码是学号后六位——<b>班上任何人都知道这个规则</b>。所以第一次登录必须改成只有你自己知道的密码。</p>
+      <p class="tip">${forced ? '你的初始密码是学号后六位——<b>班上任何人都知道这个规则</b>。所以第一次登录必须改成只有你自己知道的密码。' : '改密码要验一下现在的密码。真忘了就找班委重置成学号后六位，再自己改。'}</p>
+      ${forced ? '' : `<div class="field"><label>现在的密码</label><input id="sp0" type="password" autocomplete="current-password" placeholder="先确认是你本人" /></div>`}
       <div class="field"><label>新密码（至少 6 位）</label><input id="sp1" type="password" autocomplete="new-password" /></div>
       <div class="field"><label>再输一次</label><input id="sp2" type="password" autocomplete="new-password" /></div>
       <div class="err" id="spErr"></div>`;
@@ -1407,18 +1421,18 @@ async function submitModal(kind){
     const errBox = $('#spErr');
     if (a.length < 6){ if (errBox) errBox.textContent = '至少 6 位'; return; }
     if (a !== b){ if (errBox) errBox.textContent = '两次输入不一致'; return; }
-    const oldPwd = (modal.oldPwd || '').trim();
-    if (!oldPwd){ if (errBox) errBox.textContent = '原密码丢了，退出重新登录一次'; return; }
+    const oldPwd = (modal.oldPwd || ($('#sp0') ? $('#sp0').value : '') || '').trim();
+    if (!oldPwd){ if (errBox) errBox.textContent = '先填现在的密码'; return; }
     const res = await DB.rpc('set_pwd', {
       p_id: me.id,
       p_old_hash: await sha256(oldPwd),
       p_new_hash: await sha256(a)
     });
     if (res.error){ if (errBox) errBox.textContent = '保存失败：' + (res.error.message||'网络问题'); return; }
-    if (res.data !== true){ if (errBox) errBox.textContent = '原密码不对，退出重新登录一次'; return; }
+    if (res.data !== true){ if (errBox) errBox.textContent = '现在的密码不对'; return; }
     me.has_pwd = true;
     closeModal(true);
-    toast('密码已设置');
+    toast('密码已改，下次用新密码登录');
     return;
   }
 
@@ -1537,6 +1551,7 @@ document.addEventListener('click', async function(e){
   if (act === 'logout'){ logout(); return; }
 
   if (act === 'openSubmit'){ openModal({ type:'honor', title:'上传我的荣誉' }); return; }
+  if (act === 'openSetPwd'){ openModal({ type:'setpwd', title:'改密码' }); return; }
   if (act === 'reSubmit'){
     const h = data.allHonors.find(x => x.id === el.dataset.id);
     if (!h){ toast('这条记录找不到了'); return; }
