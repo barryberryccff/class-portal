@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""把云端「可以公开的那部分数据」导成 data.json，供静态托管（GitHub Pages / 自有域名）使用。
+"""把云端「可以公开的那部分数据」导成 data.json / data.js，供静态托管（GitHub Pages / 自有域名）使用。
 
-- 读的是 members_pub 视图：只有 id/name/sex/role/duty/grp，学号、手机号、生日、
-  宿舍门牌、民族一个字段都没有。所以静态版（GitHub Pages 是公开仓库+公开站点）
-  即使被人下载源码，也拿不到任何人的联系方式。
+- 成员读的是 members_snap 视图：**学号明文全放**（静态版登录要靠它精确校验），
+  但手机号、生日、宿舍门牌、民族、account **一个字段都没有**——不是打码，是没有。
+  所以静态版即使被人下载源码，也拿不到任何人的联系方式。
 - 荣誉只导 approved：未审核和被退回的记录不进公开快照
 - 月报（reports）属于内部材料，不导出
 
@@ -40,8 +40,8 @@ def main():
     data = {
         "generated_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "members": get(
-            "members_pub",
-            "id,name,sex,role,duty,grp",
+            "members_snap",
+            "id,name,sex,role,duty,grp,sid",
             "id",
         ),
         "honors": get(

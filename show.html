@@ -717,7 +717,7 @@ function lmerge(rows, table){
 function withTimeout(p, ms){
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('接口超时')), ms))]);
 }
-/* 静态版没有接口，快照里也不放任何学号手机号：登录墙只是演示，不校验 */
+/* 静态版没有接口，但快照里带明文学号：登录墙做精确校验，输错一位就进不来 */
 let SNAP = false;
 function snapshotViaScript(){
   return new Promise(resolve => {
@@ -819,7 +819,7 @@ function paintSnapGate(){
   if (!SNAP && !FORCE_SNAP) return;
   const g = $('#gate'); if (!g) return;
   const foot = g.querySelector('.gfoot');
-  if (foot) foot.textContent = '演示版：没有服务器，随便填 10 位数字就能看样例；改动只存在这台设备。';
+  if (foot) foot.textContent = '这一版没有服务器：学号必须完全正确才进得来；你填的东西只存在这台设备。';
 }
 function showGate(){
   const g = $('#gate'), a = $('#app');
@@ -878,10 +878,12 @@ async function doLogin(){
   if (btn) btn.disabled = true;
   try {
     if (SNAP || FORCE_SNAP){
-      // 静态版（GitHub Pages）没有接口，快照里也 deliberately 不含任何学号：
-      // 这里只是演示，随便填 10 位数字就放行，不校验、不比对
+      // 静态版（GitHub Pages）没有接口可查，但快照里带**明文学号**：
+      // 这里做精确比对——学号必须完全正确才能进，输错一位就挡在外面。
       if (!data.members.length) await load();
-      m = { id: 'demo', name: '演示同学', sex: '', role: 'member', duty: '', grp: 0 };
+      const row = (data.members || []).find(x => (x.sid || '') === acc);
+      if (!row){ if (errBox) errBox.textContent = '名单里没有这个学号，检查一下是不是多打或少打了'; return; }
+      m = { id: row.id, name: row.name, sex: row.sex, role: row.role, duty: row.duty, grp: row.grp };
     } else {
       const r = await withTimeout(DB.rpc('member_enter', { p_acc: acc }), 8000);
       const rows = (r && Array.isArray(r.data)) ? r.data : [];
