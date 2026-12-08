@@ -295,11 +295,14 @@ const cloud = (window.__WANT_API__ && typeof WorkBuddyCloud !== 'undefined')
   : null;
 const DB = cloud ? cloud.database : { from: () => deadQ(), rpc: () => Promise.resolve({ data: null, error: { message: '静态版没有接口' } }) };
 
-/* 管理端口令：三位班委共用一个。
-   写在页面里是明话——因为站点没有任何服务端写权限（写操作全在本机 localStorage），
-   拿到口令最多就是进去看看、在自己设备上演示，改不动任何人的真实数据。
-   想换口令，改下面这一行就行，其他什么都不用动。 */
-const ADMIN_KEY = 'ltlm';
+/* 管理端口令：三位班委共用一个，但**页面上不存这个口令，也不存任何人的明文信息**。
+   登录时把 学号+口令 直接发给数据库函数 admin_enter 校验：对了才把整份名册（含学号、
+   手机号、生日）返回给这一页；错了数据库只回空，页面连"口令错还是学号错"都不区分。
+   所以：不登录 = 页面里没有别人的任何敏感信息，F12 也翻不出来。
+   想换口令：改数据库 app_secret 表 k='admin_key' 那一行，前端一个字都不用动。 */
+let FULL = false;        // 当前这份名单是不是数据库放行的明文
+let fullErr = '';        // 明文没拿到的原因
+let CREDS = null;        // 本次登录的 { acc, key }，只放 sessionStorage，关标签页就没了
 
 const LEVELS = ['国家级','省级','校级','院级'];
 const KINDS  = { collective:'集体荣誉', personal:'个人荣誉', achievement:'成果' };
@@ -461,9 +464,9 @@ async function loadAll(){
   let q;
   try {
     q = await withTimeout(Promise.all([
-    // 读的是脱敏视图：手机号/生日/学号在数据库里就已经打了星号，
-    // 页面拿不到明文，也拿不到 pwd_hash。
-    DB.from('members_public').select('id,name,sex,sid,dorm,room,account,role,duty,ethnicity,birth,phone,grp').order('id'),
+    // 公开视图只有 姓名/性别/身份/职务/小组——没有任何学号、手机、生日。
+    // 未登录的人（含按 F12 看网络请求的人）只能看到这些，看名字本来就公开（荣誉墙）。
+    DB.from('members_pub').select('id,name,sex,role,duty,grp').order('id'),
     DB.from('honors').select('id,kind,title,level,date_text,member_id,contest,note,status,by_name,reject_note,photo_has,created_at').order('created_at', { ascending:false }),
     DB.from('contests').select('*').order('created_at'),
     DB.from('reports').select('*').order('created_at', { ascending:false }),
@@ -490,6 +493,13 @@ async function loadAll(){
     reports: lmerge(r.data, 'reports'), events: lmerge(e.data, 'events'), money: lmerge(mo.data, 'money'),
     resources: lmerge(re.data, 'resources'), signups: lmerge(sg.data, 'signups')
   };
+  // 登录状态下：上面只拿回了公开字段，这里用本次登录的凭据把明文补回来
+  if (FULL && CREDS){
+    try {
+      const r2 = await withTimeout(DB.rpc('admin_enter', { p_acc: CREDS.acc, p_key: CREDS.key }), 8000);
+      if (r2 && !r2.error && Array.isArray(r2.data) && r2.data.length) db.members = lmerge(r2.data, 'members');
+    } catch(_) {}
+  }
 }
 
 /* 这些表只有管理员能写。前端隐藏按钮不算权限，真正的闸门在这里。 */
@@ -498,6 +508,30 @@ function canWrite(table){
   if (!me) { toast('请先登录'); return false; }
   if (ADMIN_TABLES.has(table) && !isAdmin()) { toast('只有班长、团支书、学委能改这里'); return false; }
   return true;
+}
+
+/* ---------- 云端写入 ----------
+   正式站：所有写入走数据库函数 admin_write，由数据库自己校验「口令 + 班委身份」，
+   前端伪造不了。函数只更新你传了的字段，没传的一律保持原值。
+   静态版 / 断网 / 没登录：没有通道，退回本机日志（只有这台设备生效）。
+   返回：true = 云端已存；'fail' = 云端拒绝（绝不能假装存了）；false = 没走云端。 */
+async function cloudWrite(op, table, row, id){
+  if (FORCE_SNAP || !CREDS || !CREDS.acc || !CREDS.key) return false;
+  try {
+    const r = await withTimeout(DB.rpc('admin_write', {
+      p_acc: CREDS.acc, p_key: CREDS.key, p_op: op, p_table: table,
+      p_row: row || {}, p_id: id || null
+    }), 8000);
+    if (r && !r.error){
+      toast(op === 'delete' ? '已删除，全班同步' : '已保存，全班同步');
+      return true;
+    }
+    toast('没存上：' + ((r && r.error && r.error.message) || '云端拒绝'));
+    return 'fail';
+  } catch(e){
+    toast('没存上：' + (e.message || '网络问题'));
+    return 'fail';
+  }
 }
 
 /* ---------- 本机改动 ----------
@@ -536,6 +570,8 @@ async function insert(table, row){
   if (!canWrite(table)) return false;
   const r = { ...row };
   if (!r.id) r.id = lid();
+  const cw = await cloudWrite('insert', table, r, null);
+  if (cw !== false) return cw === true;
   if (!r.created_at) r.created_at = new Date().toISOString();
   ladd({ table, op:'insert', id: r.id, row: r });
   toast('已存到本机（只有这台设备能看到）');
@@ -544,6 +580,8 @@ async function insert(table, row){
 async function remove(table, id){
   if (!canWrite(table)) return false;
   if (table === 'honors' && !isAdmin()){ toast('只有管理员能删除记录'); return false; }
+  const cw = await cloudWrite('delete', table, null, id);
+  if (cw !== false) return cw === true;
   ladd({ table, op:'delete', id });
   toast('已从本机移除（只有这台设备生效）');
   return true;
@@ -553,6 +591,8 @@ async function patch(table, id, obj){
   if (table === 'members' && 'pwd_hash' in obj){ toast('密码请在「改密码」里改'); return false; }
   if (table === 'members' && 'role' in obj && !isAdmin()){ toast('只有管理员能改权限'); return false; }
   if (table === 'honors' && !isAdmin()){ toast('只有管理员能审核'); return false; }
+  const cw = await cloudWrite('update', table, obj, id);
+  if (cw !== false) return cw === true;
   ladd({ table, op:'update', id, patch: obj });
   toast('已改在本机（只有这台设备生效）');
   return true;
@@ -650,7 +690,7 @@ function viewLogin(msg, canRetry){
       <div class="lgmark"><span class="dot"></span><b>26 电 1 · 班级中枢</b><span>v1.3</span></div>
       <h1>管理端登录</h1>
       <p class="tip">这里只给<b>团支书、班长、学委</b>三个人用。填你的学号，再填班委共用的那个口令。</p>
-      <div class="field"><label>学号</label><input id="acc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="3126009929" /></div>
+      <div class="field"><label>学号</label><input id="acc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="10 位学号" /></div>
       <div class="field"><label>管理口令</label><input id="key" type="password" autocomplete="off" placeholder="三位班委共用的那个" /></div>
       <button class="btn primary" style="width:100%;margin-top:6px" data-act="doLogin">进入</button>
       ${canRetry ? `<button class="btn" style="width:100%;margin-top:8px" data-act="retryBoot">重新连接</button>` : ''}
@@ -661,49 +701,61 @@ function viewLogin(msg, canRetry){
   setTimeout(() => { const el = $('#acc'); if (el) el.focus(); }, 60);
 }
 
+/* 登录：学号 + 班委口令，一次交给数据库函数 admin_enter 核对。
+   核对通过它才把整份名册（含学号/手机号/生日）返回；页面里既没有口令可翻，
+   也不会在没有登录的时候提前把任何人的信息拉到浏览器里。
+   错了数据库只回空数组，前端分不清「口令错」还是「学号不是班委」——这是故意的。 */
+async function adminEnter(acc, key){
+  const r = await withTimeout(DB.rpc('admin_enter', { p_acc: acc, p_key: key }), 8000);
+  if (r && r.error){
+    const msg = String(r.error.message || r.error.code || '');
+    if (/too many attempts/i.test(msg)) return { err: '试太多次了，等 10 分钟再试' };
+    return { err: '数据库没放行：' + (msg || '未知原因') };
+  }
+  const rows = (r && Array.isArray(r.data)) ? r.data : [];
+  if (!rows.length) return { err: '口令不对，或者这个学号不在班委名单里（团支书、班长、学委）' };
+  return { rows };
+}
+
 async function doLogin(){
   const acc = ($('#acc').value || '').replace(/\D/g, '');
   const key = ($('#key').value || '').trim();
   const errBox = $('#lgErr');
   errBox.textContent = '';
-  if (!acc){ errBox.textContent = '先填你的学号（10 位）'; return; }
+  if (acc.length !== 10){ errBox.textContent = '学号是 10 位数字'; return; }
   if (!key){ errBox.textContent = '还要填班委共用的那个管理口令'; return; }
+  if (FORCE_SNAP){
+    errBox.textContent = '这一版是静态演示，没有接口。管理端请用正式链接进。';
+    return;
+  }
 
   const btn = document.querySelector('[data-act="doLogin"]');
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   try {
-    // 先把数据弄到手：接口可用读云端，不可用回落快照
-    if (!db.members.length){
-      await loadAll();
-      if (loadError){ errBox.textContent = '数据没读到：' + loadError + '，稍后再试'; return; }
-    }
-
-    // 名单里的学号是打码的（3126****29），两边按同一规则比对
-    const mask = acc.length === 10 ? acc.slice(0, 4) + '****' + acc.slice(-2) : '';
-    const m = mask ? (db.members || []).find(x => (x.sid || '') === mask || (x.account || '') === mask) : null;
-    if (!m){ errBox.textContent = '名单里没有这个学号，检查一下是不是多打或少打了'; return; }
-
-    // 管理端只给三位管理者：团支书、班长、学委。其他同学学号对也进不来。
-    if (m.role !== 'admin'){
-      errBox.textContent = '管理端只对团支书、班长、学委开放。你去「班级名片」用学号进就行。';
-      return;
-    }
-    if (key !== ADMIN_KEY){ errBox.textContent = '管理口令不对，问另外两位班委'; return; }
-
+    const out = await adminEnter(acc, key);
+    if (out.err){ errBox.textContent = out.err; return; }
+    db.members = lmerge(out.rows, 'members');
+    const m = db.members.find(x => x.sid === acc || x.account === acc);
+    if (!m){ errBox.textContent = '名单里找不到这个学号，稍后再试'; return; }
     me = m;
+    FULL = true; fullErr = '';
+    CREDS = { acc, key };
     sessionStorage.setItem('cp_me', m.id);
+    sessionStorage.setItem('cp_creds', JSON.stringify(CREDS));
     ui.page = 'dash';
     render();
   } catch(e){
     errBox.textContent = '登录失败：' + (e.message || '网络问题');
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 }
 
 function logout(){
   me = null;
+  FULL = false; fullErr = ''; CREDS = null;
   sessionStorage.removeItem('cp_me');
+  sessionStorage.removeItem('cp_creds');
   // 退出＝回封面。弹窗、遮罩、滚动位置必须一起复位，
   // 少清一样，退出后就会停在“一层空壳”上，看起来像整屏白掉。
   try { ui.modal = null; renderModal(); } catch(_) {}
@@ -836,14 +888,15 @@ function pageMembers(){
     const hc = db.honors.filter(h => h.member_id === m.id && h.status === 'approved').length;
     return `<tr>
       <td><span class="mb"><span class="ava">${esc(m.name.slice(-2))}</span><b style="font-weight:500">${esc(m.name)}</b></span></td>
-      <td class="muted">${esc(m.sid || '—')}</td>
+      <td class="muted" style="font-variant-numeric:tabular-nums">${esc(m.sid || '—')}</td>
+      <td class="muted" style="font-variant-numeric:tabular-nums">${esc(m.phone || '—')}</td>
       <td class="muted">${esc(m.dorm || '')}</td>
       <td>${m.grp ? `<span class="tag ink">第 ${m.grp} 组</span>` : `<span class="muted">—</span>`}</td>
       <td>${m.duty ? `<span class="tag ink">${esc(m.duty)}</span>` : `<span class="muted">—</span>`}</td>
       <td>${hc ? `<span class="tag ok">${hc} 项</span>` : `<span class="muted">—</span>`}</td>
       <td style="text-align:right"><button class="btn sm" data-act="openMember" data-id="${m.id}">档案</button></td>
     </tr>`;
-  }).join('') || `<tr><td colspan="7" class="emp">没有匹配的人</td></tr>`;
+  }).join('') || `<tr><td colspan="8" class="emp">没有匹配的人</td></tr>`;
 
   const grps = {};
   db.members.forEach(m => { const g = m.grp || 0; (grps[g] = grps[g] || []).push(m); });
@@ -859,11 +912,17 @@ function pageMembers(){
   return `
   <div class="hd">
     <div><h1>成员</h1><div class="sub">${db.members.length} 人 · 一人一档，其他数据都挂在这里</div></div>
-    <div class="acts"><input style="padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:190px" placeholder="搜姓名/学号/宿舍" data-act="searchMember" value="${esc(q)}" /></div>
+    <div class="acts">
+      ${FULL ? `<button class="btn" data-act="exportCSV">⇩ 导出名册</button>` : ''}
+      <input style="padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:190px" placeholder="搜姓名/学号/宿舍" data-act="searchMember" value="${esc(q)}" />
+    </div>
   </div>
 
+  ${FULL ? `<div class="banner" style="background:var(--ok-soft,#eef8f0);border-color:#cfe7d3;color:#235f31"><b>完整名册已解锁：</b>学号、手机号、生日都是明文，只有用管理口令登录的你才看得到。别截图发群里。</div>`
+        : `<div class="banner" style="background:var(--red-soft);border-color:#f0c9c4;color:#8f2a1e"><b>明文名册没拿到：</b>${esc(fullErr || '数据库没放行，退出重登一次')}。这页在没有明文时只能显示姓名和职务。</div>`}
+
   <div class="card">
-    <div class="tw"><table><thead><tr><th>姓名</th><th>学号</th><th>宿舍</th><th>小组</th><th>职务</th><th>荣誉</th><th></th></tr></thead>
+    <div class="tw"><table><thead><tr><th>姓名</th><th>学号</th><th>手机号</th><th>宿舍</th><th>小组</th><th>职务</th><th>荣誉</th><th></th></tr></thead>
     <tbody>${rows}</tbody></table></div>
   </div>
 
@@ -871,6 +930,23 @@ function pageMembers(){
     <h2>学习小组</h2><div class="csub">按宿舍划分，共 ${Object.keys(grps).filter(g => Number(g) > 0).length} 个小组</div>
     ${grpHtml || '<div class="emp">还没分组</div>'}
   </div>`;
+}
+
+/* 名册导出：班委填表、报奖、发通知都用得上，一次把明文拉成 CSV */
+function exportCSV(){
+  if (!db.members.length){ toast('名单还没读到'); return; }
+  const head = ['姓名','学号','性别','民族','生日','手机号','宿舍','房间','小组','职务','身份'];
+  const line = m => [m.name, m.sid, m.sex, m.ethnicity, m.birth, m.phone, m.dorm, m.room,
+    m.grp ? '第' + m.grp + '组' : '', m.duty, m.role === 'admin' ? '管理员' : '同学'];
+  const csv = [head, ...db.members.map(line)]
+    .map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(','))
+    .join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `26电1-名册-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(FULL ? '已导出 · Excel 直接打开' : '已导出，但学号这一列是打码的');
 }
 
 /* ---------- 大事记 ---------- */
@@ -1085,8 +1161,12 @@ function pageSettings(){
   ${noSid.length ? `<div class="banner" style="background:var(--red-soft);border-color:#f0c9c4;color:#8f2a1e"><b>有 ${noSid.length} 人缺学号：</b>${noSid.map(m => esc(m.name)).join('、')}。补上学号后名单才认得出来。</div>` : ''}
 
   <div class="card">
-    <h2>管理口令</h2><div class="csub">三位班委共用一个，直接写在页面代码里（明话，不是加密的）。想换就改 <code>ADMIN_KEY</code> 那一行。</div>
-    <div class="field"><label>当前口令</label><input value="${esc(ADMIN_KEY)}" readonly style="letter-spacing:2px" /></div>
+    <h2>管理口令</h2><div class="csub">三位班委共用一个，但<b>页面上不存这个口令</b>——登录时直接发给数据库核对，核对通过才把名册放行。所以谁扒源码也翻不到它。</div>
+    <div class="csub" style="margin-top:8px">换口令＝改数据库 <code>app_secret</code> 表里 <code>admin_key</code> 那一行，叫人改一句 SQL 就行，前端不用动。连错 8 次会锁 10 分钟（防猜）。</div>
+  </div>
+
+  <div class="card">
+    <h2>为什么页面里看不到学号手机号</h2><div class="csub">公开视图 <code>members_pub</code> 只有 姓名/性别/身份/职务/小组，学号、手机号、生日、宿舍门牌<b>一个字段都没有</b>——所以不登录的人，哪怕按 F12 扒网络请求、扒源码，也只能拿到名字。<br />你登录后，数据库函数 <code>admin_enter</code> 校验过学号+口令，才把整份名册返回给这一页。名册只活在这台设备的这个标签页里，关掉就没了。</div>
   </div>
 
   <div class="card">
@@ -1493,6 +1573,15 @@ document.addEventListener('keydown', function(e){
       me = m; ui.page = 'dash';
       // 认人之后再读一遍：本机改动是按学号存的，me 还是空的时候读到的是 anon 那份，会漏
       try { await loadAll(); } catch(_) {}
+      // 凭据一起取回，刷新之后名单照样是明文（凭据只在 sessionStorage，关标签页就没了）
+      try { CREDS = JSON.parse(sessionStorage.getItem('cp_creds') || 'null'); } catch(_) { CREDS = null; }
+      if (CREDS && CREDS.acc && CREDS.key){
+        try {
+          const out = await adminEnter(CREDS.acc, CREDS.key);
+          if (out.rows){ db.members = lmerge(out.rows, 'members'); FULL = true; }
+          else { FULL = false; CREDS = null; sessionStorage.removeItem('cp_creds'); }
+        } catch(_){}
+      }
       render(); return;
     }
     sessionStorage.removeItem('cp_me');

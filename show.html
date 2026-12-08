@@ -377,7 +377,7 @@ footer .r a:hover{color:var(--ink)}
         这一页是给本班同学用的<b>班级名片</b>。填<b>你的学号</b>就能进，不用密码。<br>
         名单外的人进不来；页面上不出现学号、手机号、宿舍门牌。
       </p>
-      <div class="field"><label>学号</label><input id="gAcc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="3126009929" /></div>
+      <div class="field"><label>学号</label><input id="gAcc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="10 位学号" /></div>
       <div class="err" id="gErr"></div>
       <button class="mbtn primary" id="gBtn" style="width:100%;justify-content:center;margin-top:4px">进入</button>
       <div class="gfoot">记不住学号？问同学或班委。这一页没有任何密码。</div>
@@ -596,6 +596,7 @@ const PRIVATE_TYPES = ['请假','晚归','突发','帮扶'];
 let data = { members:[], honors:[], allHonors:[], pending:[], rejected:[], contests:[], events:[], money:[], resources:[], signups:[] };
 let filter = { kind:'', level:'' };
 let me = null;
+let ACC = '';        // 本次登录输入的学号，只放 sessionStorage；提交时数据库靠它认人
 let modal = null;   // { type, ... }
 
 const $ = s => document.querySelector(s);
@@ -716,6 +717,7 @@ function lmerge(rows, table){
 function withTimeout(p, ms){
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('接口超时')), ms))]);
 }
+/* 静态版没有接口，快照里也不放任何学号手机号：登录墙只是演示，不校验 */
 let SNAP = false;
 function snapshotViaScript(){
   return new Promise(resolve => {
@@ -759,7 +761,8 @@ async function load(){
   let q;
   try {
     q = await withTimeout(Promise.all([
-    DB.from('members_public').select('id,name,sex,duty,role,sid,account').order('id'),
+    // 公开视图只有 姓名/性别/身份/职务/小组：没有学号、手机、生日、宿舍门牌。
+    DB.from('members_pub').select('id,name,sex,duty,role,grp').order('id'),
     DB.from('honors').select('id,kind,title,level,date_text,member_id,contest,note,status,by_name,reject_note,photo_has,created_at').eq('status','approved').order('created_at', { ascending:false }),
     DB.from('contests').select('*').order('created_at'),
     DB.from('events').select('*').order('created_at', { ascending:false }),
@@ -816,7 +819,7 @@ function paintSnapGate(){
   if (!SNAP && !FORCE_SNAP) return;
   const g = $('#gate'); if (!g) return;
   const foot = g.querySelector('.gfoot');
-  if (foot) foot.textContent = '静态版：改动只存在这台设备，换设备要重新填一次学号。';
+  if (foot) foot.textContent = '演示版：没有服务器，随便填 10 位数字就能看样例；改动只存在这台设备。';
 }
 function showGate(){
   const g = $('#gate'), a = $('#app');
@@ -869,21 +872,33 @@ async function doLogin(){
   if (!acc){ if (errBox) errBox.textContent = '先填你的学号（10 位）'; return; }
 
   // 一整页只有一个规则：学号在名单里就进。没有密码，也没有密码框。
-  if (!data.members.length){
-    try { await load(); }
-    catch(e){ if (errBox) errBox.textContent = '数据没读到：' + (e.message || '网络问题'); return; }
-  }
-  // 名单里的学号是打码的（3126****29），按同一规则比对
-  const mask = acc.length === 10 ? acc.slice(0, 4) + '****' + acc.slice(-2) : '';
-  const row = mask ? (data.members || []).find(x => (x.sid || '') === mask || (x.account || '') === mask) : null;
-  const m = row ? { ...row } : null;
-  if (!m){ if (errBox) errBox.textContent = '名单里没有这个学号，检查一下是不是多打或少打了'; return; }
-
+  // 核对在数据库里做（函数 member_enter），前端不再持有全班的学号字段。
+  let m = null;
   const btn = $('#gBtn') || document.querySelector('[data-act="submitModal"][data-kind="login"]');
   if (btn) btn.disabled = true;
   try {
+    if (SNAP || FORCE_SNAP){
+      // 静态版（GitHub Pages）没有接口，快照里也 deliberately 不含任何学号：
+      // 这里只是演示，随便填 10 位数字就放行，不校验、不比对
+      if (!data.members.length) await load();
+      m = { id: 'demo', name: '演示同学', sex: '', role: 'member', duty: '', grp: 0 };
+    } else {
+      const r = await withTimeout(DB.rpc('member_enter', { p_acc: acc }), 8000);
+      const rows = (r && Array.isArray(r.data)) ? r.data : [];
+      if (!rows.length){ if (errBox) errBox.textContent = '名单里没有这个学号，检查一下是不是多打或少打了'; return; }
+      m = rows[0];
+    }
+  } catch(e){
+    if (btn) btn.disabled = false;
+    if (errBox) errBox.textContent = '登录失败：' + (e.message || '网络问题');
+    return;
+  }
+
+  try {
     me = m;
+    ACC = acc;
     sessionStorage.setItem('cp_show_me', m.id);
+    sessionStorage.setItem('cp_show_acc', acc);
     closeModal();
     await load();          // 登录成功才去拉数据 —— 未登录时一次都不请求
     await loadMine();
@@ -899,7 +914,9 @@ async function doLogin(){
 
 function logout(){
   me = null;
+  ACC = '';
   sessionStorage.removeItem('cp_show_me');
+  sessionStorage.removeItem('cp_show_acc');
   // 弹窗、照片灯箱先关掉，再切登录墙；否则遮罩会盖在登录墙上，看着像整屏空了
   try { closeModal(); } catch(_) {}
   try { const lb = document.getElementById('lightbox'); if (lb) lb.remove(); } catch(_) {}
@@ -1304,7 +1321,7 @@ function renderModal(){
   if (modal.type === 'login'){
     body = `
       <p class="tip">填<b>你的学号</b>就能进，不用密码。名单外的人没有入口。</p>
-      <div class="field"><label>学号</label><input id="lgAcc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="3126009929" /></div>
+      <div class="field"><label>学号</label><input id="lgAcc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="10 位学号" /></div>
       <div class="err" id="lgErr"></div>`;
   }
   if (modal.type === 'honor'){
@@ -1356,6 +1373,17 @@ function closeModal(){
 }
 
 /* ---------- 提交 ---------- */
+/* 正式站提交：走数据库函数，由数据库认人、查重、定状态。
+   静态版没有接口，返回 null 让调用方退回本机。 */
+async function cloudRpc(name, params){
+  if (SNAP || FORCE_SNAP) return null;
+  try {
+    const r = await withTimeout(DB.rpc(name, params), 8000);
+    if (r && !r.error) return r.data;
+    return { __err: (r && r.error && r.error.message) || '云端拒绝' };
+  } catch(e){ return { __err: e.message || '网络问题' }; }
+}
+
 async function submitModal(kind){
   if (kind === 'login'){ await doLogin(); return; }
 
@@ -1372,8 +1400,25 @@ async function submitModal(kind){
       contest: ($('#h_contest').value || '').trim(),
       note: ($('#h_note').value || '').trim()
     };
-    if (modal.honor && modal.honor.id){
-      // 改的是本机记录：云端只读，改动只在这台设备生效
+    const editing = !!(modal.honor && modal.honor.id);
+
+    // 正式站：交给数据库函数 submit_honor。数据库自己认学号、强制挂在自己名下、
+    // 强制进待审——前端改不了这些。静态版没有接口，退回本机。
+    const res = await cloudRpc('submit_honor', {
+      p_acc: ACC, p_key: null, p_id: editing ? modal.honor.id : null,
+      p_kind: payload.kind, p_title: payload.title, p_level: payload.level,
+      p_date: payload.date_text, p_contest: payload.contest, p_note: payload.note,
+      p_member_ids: me.id, p_photo: null
+    });
+    if (res && res.__err){ toast('没交上：' + res.__err); return; }
+    if (res !== null){
+      closeModal(); await load(); await loadMine(); paintAll();
+      toast('已提交给班委审核，通过后会出现在荣誉墙');
+      return;
+    }
+
+    if (editing){
+      // 静态版：改的是本机记录，只在这台设备生效
       ladd({ table:'honors', op:'update', id: modal.honor.id,
              patch: { ...payload, status:'pending', reject_note:null } });
     } else {
@@ -1388,7 +1433,7 @@ async function submitModal(kind){
     await load();
     await loadMine();
     paintAll();
-    toast('已存到本机，只有你能看到；要进荣誉墙请导出交给班委');
+    toast('静态版没有服务器：已存在本机，只有你能看到');
     return;
   }
 
@@ -1400,6 +1445,18 @@ async function submitModal(kind){
     if (dup){ toast('你已经报过名了'); closeModal(); return; }
     const role = ($('#su_role').value || '').trim();
     const note = ($('#su_note').value || '').trim();
+
+    // 正式站：数据库函数 submit_signup 自己查重、自己认人
+    const res = await cloudRpc('submit_signup', {
+      p_acc: ACC, p_contest_id: modal.contestId, p_role: role, p_note: note
+    });
+    if (res && res.__err){ toast('没报上：' + res.__err); return; }
+    if (res !== null){
+      closeModal(); await load(); await loadMine(); paintContests(); paintMy();
+      toast('报名成功，班委那边能看到');
+      return;
+    }
+
     const sid = uid();
     ladd({ table:'signups', op:'insert', id: sid, row: {
       id: sid, contest_id: modal.contestId, member_id: me.id, role, note,
@@ -1410,7 +1467,7 @@ async function submitModal(kind){
     await loadMine();
     paintContests();
     paintMy();
-    toast('已记在本机，只有你能看到；要正式报名请导出交给班委');
+    toast('静态版没有服务器：已记在本机，只有你能看到');
     return;
   }
 }
@@ -1627,8 +1684,8 @@ function demoData(){
       // 静态版没有接口可问，直接从快照名单里认人（不用等接口超时）
       m = (data.members || []).find(x => x.id === saved) || null;
     } else {
-      // 只查这一个账号，确认人还在名单里（读脱敏视图，拿不到密码哈希）
-      const r = await DB.from('members_public').select('id,name,sex,duty,role,account').eq('id', saved).limit(1);
+      // 只查这一个 id，确认人还在名单里（公开视图没有学号手机这些字段）
+      const r = await DB.from('members_pub').select('id,name,sex,duty,role,grp').eq('id', saved).limit(1);
       m = (r.data && r.data[0]) || null;
       if (r.error || !m){
         // 接口不可用（静态托管 / 断网）：加载 data.json，再从快照里认人
@@ -1636,8 +1693,9 @@ function demoData(){
         m = (data.members || []).find(x => x.id === saved) || null;
       }
     }
-    if (!m){ sessionStorage.removeItem('cp_show_me'); showGate(); return; }
+    if (!m){ sessionStorage.removeItem('cp_show_me'); sessionStorage.removeItem('cp_show_acc'); showGate(); return; }
     me = m;
+    ACC = sessionStorage.getItem('cp_show_acc') || '';
     // 认人之后必须再读一次：本机改动是按学号存的，还没设 me 时读到的 key 是 anon，会漏掉
     await load();
     await loadMine();
