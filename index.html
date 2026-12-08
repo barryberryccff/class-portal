@@ -304,6 +304,13 @@ let FULL = false;        // 当前这份名单是不是数据库放行的明文
 let fullErr = '';        // 明文没拿到的原因
 let CREDS = null;        // 本次登录的 { acc, key }，只放 sessionStorage，关标签页就没了
 
+/* 静态版（GitHub Pages / 自有域名）专用口令。
+   静态站没有数据库，没地方问口令，只能写在页面里——**这是明文，F12 能看到**。
+   敢这么做的理由：静态版的名册只有 姓名/学号/性别/职务/小组（这些本来就在快照里公开），
+   手机号、生日、宿舍门牌、民族一个字段都没有。拿到这个口令也看不到任何敏感信息。
+   正式站（class-portal-18413）不用这个常量，它走数据库 app_secret 校验。 */
+const SNAP_ADMIN_KEY = 'ltlm';
+
 const LEVELS = ['国家级','省级','校级','院级'];
 const KINDS  = { collective:'集体荣誉', personal:'个人荣誉', achievement:'成果' };
 const EVENT_TYPES = ['活动','其他','请假','晚归','突发','帮扶'];
@@ -724,8 +731,27 @@ async function doLogin(){
   errBox.textContent = '';
   if (acc.length !== 10){ errBox.textContent = '学号是 10 位数字'; return; }
   if (!key){ errBox.textContent = '还要填班委共用的那个管理口令'; return; }
+
+  // 静态版：没有数据库，口令在页面里比，学号要命中班委那三人
   if (FORCE_SNAP){
-    errBox.textContent = '这一版是静态演示，没有接口。管理端请用正式链接进。';
+    if (!db.members.length){
+      try { await loadAll(); } catch(_) {}
+      if (loadError){ errBox.textContent = '数据没读到：' + loadError + '，稍后再试'; return; }
+    }
+    const m = db.members.find(x => (x.sid || '') === acc);
+    if (!m){ errBox.textContent = '名单里没有这个学号，检查一下是不是多打或少打了'; return; }
+    if (m.role !== 'admin'){
+      errBox.textContent = '管理端只对团支书、班长、学委开放。你去「班级名片」用学号进就行。';
+      return;
+    }
+    if (key !== SNAP_ADMIN_KEY){ errBox.textContent = '管理口令不对，问另外两位班委'; return; }
+    me = m;
+    FULL = false;
+    fullErr = '静态版没有数据库，手机号、生日、宿舍这些字段根本不存在';
+    sessionStorage.setItem('cp_me', m.id);
+    sessionStorage.setItem('cp_creds', JSON.stringify({ acc, key, snap: true }));
+    ui.page = 'dash';
+    render();
     return;
   }
 
@@ -919,6 +945,7 @@ function pageMembers(){
   </div>
 
   ${FULL ? `<div class="banner" style="background:var(--ok-soft,#eef8f0);border-color:#cfe7d3;color:#235f31"><b>完整名册已解锁：</b>学号、手机号、生日都是明文，只有用管理口令登录的你才看得到。别截图发群里。</div>`
+        : FORCE_SNAP ? `<div class="banner"><b>这是展示版：</b>这里只有姓名、学号、性别、职务、小组。手机号、生日、宿舍门牌、民族这些字段在这一版里<b>根本不存在</b>——要看完整名册，去正式链接登录。</div>`
         : `<div class="banner" style="background:var(--red-soft);border-color:#f0c9c4;color:#8f2a1e"><b>明文名册没拿到：</b>${esc(fullErr || '数据库没放行，退出重登一次')}。这页在没有明文时只能显示姓名和职务。</div>`}
 
   <div class="card">
@@ -1575,7 +1602,11 @@ document.addEventListener('keydown', function(e){
       try { await loadAll(); } catch(_) {}
       // 凭据一起取回，刷新之后名单照样是明文（凭据只在 sessionStorage，关标签页就没了）
       try { CREDS = JSON.parse(sessionStorage.getItem('cp_creds') || 'null'); } catch(_) { CREDS = null; }
-      if (CREDS && CREDS.acc && CREDS.key){
+      // 静态版没有数据库：凭据只用来看是不是本人，不再去问明文名册
+      if (CREDS && CREDS.snap){
+        FULL = false;
+        fullErr = '静态版没有数据库，手机号、生日、宿舍这些字段根本不存在';
+      } else if (CREDS && CREDS.acc && CREDS.key){
         try {
           const out = await adminEnter(CREDS.acc, CREDS.key);
           if (out.rows){ db.members = lmerge(out.rows, 'members'); FULL = true; }
