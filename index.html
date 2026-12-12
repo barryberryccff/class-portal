@@ -322,6 +322,13 @@ let ui = { page:'dash', honorKind:'', honorLevel:'', honorState:'', memberQuery:
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 位置栏里带 http(s) 网址就自动变成可点链接：先按网址切开，非网址部分照常转义，
+   网址部分转义后塞进 href。班委录入时不用记格式，粘贴链接即可。 */
+const linkify = s => String(s == null ? '' : s).split(/(https?:\/\/[^\s]+)/g).map(part =>
+  /^https?:\/\//.test(part)
+    ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">${esc(part)}</a>`
+    : esc(part)
+).join('');
 const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const today = () => { const d = new Date(); const p = n => String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
 const days = d => Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 86400000);
@@ -1152,7 +1159,7 @@ function pageResources(){
   const rows = db.resources.map(r => `<tr>
       <td><span class="tag">${esc(r.cat||'')}</span></td>
       <td>${esc(r.title||'')}</td>
-      <td class="muted">${esc(r.where_text||'')}</td>
+      <td class="muted">${linkify(r.where_text||'')}</td>
       <td class="muted">${esc(r.by_name||'')}</td>
       <td style="text-align:right">${isAdmin()?`<button class="btn sm" data-act="delResource" data-id="${r.id}">删</button>`:''}</td>
     </tr>`).join('') || `<tr><td colspan="5" class="emp">还没有条目</td></tr>`;
@@ -1338,7 +1345,7 @@ function renderModal(){
     body = `
       <div class="field"><label>分类</label><select id="s_cat">${['课程笔记','电赛资料','历年真题','用电安全','电力英语'].map(c => `<option>${c}</option>`).join('')}</select></div>
       <div class="field"><label>名称</label><input id="s_title" placeholder="电路期末重点整理" /></div>
-      <div class="field"><label>在哪</label><input id="s_where" placeholder="云盘路径 / 群文件 / 纸质在谁那" /></div>`;
+      <div class="field"><label>在哪</label><input id="s_where" placeholder="云盘路径 / 群文件 / 纸质在谁那（粘 http 链接会自动变成可点）" /></div>`;
   }
 
   wrap.innerHTML = `<div class="modal" data-act="closeModalBg">

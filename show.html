@@ -601,6 +601,13 @@ let modal = null;   // { type, ... }
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 位置栏里带 http(s) 网址就自动变成可点链接：先按网址切开，非网址部分照常转义，
+   网址部分转义后塞进 href。 */
+const linkify = s => String(s == null ? '' : s).split(/(https?:\/\/[^\s]+)/g).map(part =>
+  /^https?:\/\//.test(part)
+    ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">${esc(part)}</a>`
+    : esc(part)
+).join('');
 const initials = n => (n || '?').trim().slice(0, 1);
 const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const today = () => { const d = new Date(); const p = n => String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
@@ -1194,7 +1201,7 @@ function paintResources(){
     <div class="res">
       <span class="c">${esc(r.cat || '其他')}</span>
       <div class="t">${esc(r.title || '')}</div>
-      <div class="w">${esc(r.where_text || '')}</div>
+      <div class="w">${linkify(r.where_text || '')}</div>
       ${r.by_name ? `<div class="b">提供：${esc(r.by_name)}</div>` : ''}
     </div>`).join('')}</div>`;
 }

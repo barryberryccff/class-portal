@@ -1,6 +1,6 @@
 /* 自动生成，请勿手改。重新生成：python tools/export_snapshot.py */
 window.__SNAPSHOT = {
- "generated_at": "2026-12-08T23:40:07+08:00",
+ "generated_at": "2026-12-12T21:23:25+08:00",
  "members": [
   {
    "id": "m02",
@@ -338,6 +338,15 @@ window.__SNAPSHOT = {
  ],
  "events": [],
  "money": [],
- "resources": [],
+ "resources": [
+  {
+   "id": "r_quark01",
+   "cat": "课程笔记",
+   "title": "班级共享资料（夸克网盘）",
+   "where_text": "夸克网盘 · 提取码 Wmug · https://pan.quark.cn/s/17a3f3a67ee1?pwd=Wmug",
+   "by_name": "班委",
+   "created_at": "2026-12-12T21:22:33.953478+08:00"
+  }
+ ],
  "signups": []
 };
