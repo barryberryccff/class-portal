@@ -7,6 +7,7 @@
 <meta http-equiv="Expires" content="0" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <title>26 电 1 · 班级中枢</title>
 <style>
 :root{
@@ -20,7 +21,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans,"PingFang SC","Microsoft YaHei",sans-serif);-webkit-font-smoothing:antialiased;letter-spacing:.1px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
@@ -249,6 +250,86 @@ tbody tr:hover{background:#fbfbfa}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ============================================================
+   设计层 · Editorial（与班级名片同一套语言）
+   追加覆盖块，不改上面任何一条原始规则；整块删掉即回到旧版。
+   宋体做标题、黑体做正文、等宽做数字；不引外部字体文件。
+   ============================================================ */
+:root{
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono","SFMono-Regular","Consolas","Liberation Mono",monospace;
+}
+body{font-family:var(--sans)}
+.hd h1,.card h2,.lgcard h1,.cvtitle,.ce-name,.mbox h3,.side .brand b{font-family:var(--serif);font-weight:600}
+.hd h1{letter-spacing:-.3px}
+.stat .v,.cd .n,td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500}
+.stat .v{font-size:29px}
+
+/* 看板标题带一条编辑标记线 */
+.hd h1:after{content:"";display:block;width:30px;height:2px;background:var(--ink);margin-top:12px}
+.card{border-radius:10px}
+.card h2:before{content:"";display:inline-block;width:3px;height:11px;background:var(--red);margin-right:8px;vertical-align:-1px}
+
+/* 侧栏：当前页用左侧红条标记，比整块黑底更像导航 */
+.side{padding:26px 12px}
+.nav button{position:relative;padding:10px 12px;border-radius:7px}
+.nav button.on{background:#f1f1ee;color:var(--ink);font-weight:600}
+.nav button.on:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;background:var(--red);border-radius:2px}
+.nav .ico{width:16px;display:inline-flex;align-items:center;justify-content:center;opacity:.55}
+.nav button.on .ico{opacity:1;color:var(--red)}
+.side .brand .dot{border-radius:2px;width:8px;height:8px}
+
+/* 表格：表头用等宽大写小字，行分隔更轻 */
+th{font-family:var(--mono);letter-spacing:.08em;font-size:10.5px;text-transform:uppercase}
+tbody tr:hover{background:#fafaf8}
+
+/* 图标统一为描边 SVG */
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav .ic{width:15px;height:15px;vertical-align:middle}
+.btn .ic{width:13px;height:13px;vertical-align:-2px}
+.btn.xs .ic{width:12px;height:12px;vertical-align:-2px}
+
+/* 看板卡片错落入场 */
+@keyframes edUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid4 .stat{animation:edUp .45s var(--ease) both}
+.grid4 .stat:nth-child(2){animation-delay:.05s}
+.grid4 .stat:nth-child(3){animation-delay:.1s}
+.grid4 .stat:nth-child(4){animation-delay:.15s}
+
+@media(max-width:820px){
+  .nav button.on:before{left:12px;right:12px;top:auto;bottom:2px;width:auto;height:2px}
+  .hd h1:after{margin-top:9px}
+  /* 底部导航两端渐隐，提示"还能横滑" */
+  .side{mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent);
+        -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent)}
+}
+@media(prefers-reduced-motion:reduce){
+  .grid4 .stat{animation:none}
+}
+
+/* 机会雷达：自动发现的公开竞赛与志愿者信息，不改原竞赛日历 */
+.radarGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;margin-bottom:16px}
+.radarMeta{font-size:12px;color:var(--muted);margin-bottom:14px}
+.radarGroup+.radarGroup{margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}
+.radarGroup>h3{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.radarGroup>h3:before{content:"";width:3px;height:13px;background:var(--red)}
+.radarGroup.school>h3:before{background:#7f8b91}
+.radarGroup.personal>h3:before{background:#a8802a}
+.radarItem{padding:12px 0;border-top:1px dashed var(--line)}
+.radarItem:first-of-type{border-top:0;padding-top:2px}
+.radarTitle{font-weight:600;line-height:1.45}
+.radarInfo,.radarReason{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.55}
+.radarReason{color:#555b60}
+.radarFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.radarBadges{display:flex;gap:5px;flex-wrap:wrap}
+.radarBadge{font-size:10px;padding:2px 6px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+.radarBadge.hot{color:var(--red);border-color:#efc8c2;background:var(--red-soft)}
+.radarBadge.gold{color:#88601c;border-color:#ead8b8;background:#fbf5e9}
+.radarVol{padding:11px 0;border-top:1px solid var(--line)}
+.radarVol:first-of-type{border-top:0}
+@media(max-width:1050px){.radarGrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -316,11 +397,27 @@ const KINDS  = { collective:'集体荣誉', personal:'个人荣誉', achievement
 const EVENT_TYPES = ['活动','其他','请假','晚归','突发','帮扶'];
 
 let db = { members:[], honors:[], contests:[], reports:[], events:[], money:[], resources:[], signups:[] };
+let radar = { contests:[], volunteers:[], generated_at:'' };
 let loadError = null;   // 区分「真的没有数据」和「根本没读到」
 let me = null;
 let ui = { page:'dash', honorKind:'', honorLevel:'', honorState:'', memberQuery:'', modal:null, loading:true };
 
 const $ = s => document.querySelector(s);
+/* 内联描边图标：不引图标库 CDN。导航原来用 ◆○▲✦ 这类几何符号，
+   在不同系统上字形、粗细都不一致，统一成 SVG。 */
+const ICONS = {
+  dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  members:'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',
+  honors:'<circle cx="12" cy="8" r="6"/><path d="M8.2 13.5L7 22l5-3 5 3-1.2-8.5"/>',
+  timeline:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  contests:'<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 3h10v5a5 5 0 01-10 0z"/><path d="M7 5H4v2a3 3 0 003 3"/><path d="M17 5h3v2a3 3 0 01-3 3"/>',
+  ledger:'<path d="M4 3h12l4 4v14H4z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/>',
+  resources:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 8.3L12 13l8.7-4.7"/><path d="M12 13v9"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+  photo:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8.1 10a16 16 0 006 6l1.3-1.2a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.6 1.9z"/>'
+};
+const ico = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 位置栏里带 http(s) 网址就自动变成可点链接：先按网址切开，非网址部分照常转义，
    网址部分转义后塞进 href。班委录入时不用记格式，粘贴链接即可。 */
@@ -447,6 +544,15 @@ function snapshotViaScript(){
     s.src = './data.js?t=' + Date.now();
     s.onload = () => resolve(window.__SNAPSHOT || null);
     s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+}
+function loadRadar(){
+  return new Promise(resolve => {
+    const s = document.createElement('script');
+    s.src = './radar.js?t=' + Date.now();
+    s.onload = () => { radar = window.__RADAR || radar; resolve(); };
+    s.onerror = () => resolve();
     document.head.appendChild(s);
   });
 }
@@ -798,14 +904,14 @@ function logout(){
 
 /* ---------- 外壳 ---------- */
 const PAGES = [
-  ['dash','看板','◆'], ['members','成员','○'], ['honors','荣誉','▲'],
-  ['timeline','大事记','✦'], ['contests','竞赛','◎'], ['ledger','台账','▤'], ['resources','资源','▣'], ['settings','设置','⚙']
+  ['dash','看板','dash'], ['members','成员','members'], ['honors','荣誉','honors'],
+  ['timeline','大事记','timeline'], ['contests','竞赛','contests'], ['ledger','台账','ledger'], ['resources','资源','resources'], ['settings','设置','settings']
 ];
 
 function render(){
   if (!me){ viewLogin(); return; }
-  const nav = PAGES.map(([k,label,ico]) =>
-    `<button class="${ui.page===k?'on':''}" data-act="go" data-page="${k}"><span class="ico">${ico}</span>${label}</button>`
+  const nav = PAGES.map(([k,label,icoName]) =>
+    `<button class="${ui.page===k?'on':''}" data-act="go" data-page="${k}"><span class="ico">${ico(icoName)}</span>${label}</button>`
   ).join('');
 
   $('#app').innerHTML = `
@@ -828,6 +934,13 @@ function render(){
 
   renderPage();
   renderModal();
+  // 手机端底部导航有 8 项、一屏放不下：把当前项横向滚到中间，
+  // 否则点"设置"之后它在屏幕外，看起来像是没反应。
+  const navBox = document.querySelector('.side');   // 移动端滚动容器是 .side 本身
+  const onBtn = navBox && navBox.querySelector('.nav button.on');
+  if (onBtn && navBox.scrollWidth > navBox.clientWidth){
+    navBox.scrollLeft = onBtn.offsetLeft - (navBox.clientWidth - onBtn.offsetWidth) / 2;
+  }
 }
 
 function renderPage(){
@@ -1029,7 +1142,7 @@ function pageHonors(){
   if (ui.honorState) list = list.filter(h => (h.status || 'pending') === ui.honorState);
 
   const rows = list.map(h => `<tr>
-      <td><div style="font-weight:500">${esc(h.title)}${h.photo_has ? ` <button class="btn xs" data-act="viewPhoto" data-id="${h.id}" title="查看证书照片">📷</button>` : ''}</div><div class="hintline">${esc(h.contest||'')}</div>${h.reject_note ? `<div class="hintline" style="color:var(--red)">退回说明：${esc(h.reject_note)}</div>` : ''}</td>
+      <td><div style="font-weight:500">${esc(h.title)}${h.photo_has ? ` <button class="btn xs" data-act="viewPhoto" data-id="${h.id}" title="查看证书照片">${ico('photo')}</button>` : ''}</div><div class="hintline">${esc(h.contest||'')}</div>${h.reject_note ? `<div class="hintline" style="color:var(--red)">退回说明：${esc(h.reject_note)}</div>` : ''}</td>
       <td class="muted">${esc(KINDS[h.kind] || h.kind || '')}</td>
       <td>${h.level === '国家级' || h.level === '省级' ? `<span class="tag red">${esc(h.level)}</span>` : `<span class="tag">${esc(h.level||'')}</span>`}</td>
       <td class="muted">${h.kind === 'collective' ? '全班' : (h.member_id ? esc(memberNames(h.member_id)) : '未注明')}</td>
@@ -1062,6 +1175,42 @@ function pageHonors(){
     <div class="pill">${stPill}</div>
     <div class="tw"><table><thead><tr><th>名称</th><th>类型</th><th>级别</th><th>获奖人</th><th>时间</th><th>状态</th><th></th></tr></thead>
     <tbody>${rows}</tbody></table></div>
+  </div>`;
+}
+
+/* ---------- 自动机会雷达 ---------- */
+function renderOpportunityRadar(){
+  const groups = [
+    ['priority','班级重点竞赛'],
+    ['school','其他校表内竞赛'],
+    ['personal','个人发展类比赛']
+  ];
+  const contestHtml = groups.map(([key,title]) => {
+    const items = radar.contests.filter(x => x.category === key);
+    if (!items.length) return '';
+    return `<div class="radarGroup ${key}"><h3>${title}<span class="radarBadge">${items.length}</span></h3>${items.map(c => `
+      <div class="radarItem">
+        <div class="radarTitle">${esc(c.name)}</div>
+        <div class="radarInfo">${esc(c.date_text || '时间详见通知')} · 发布 ${esc(c.published_at || '')}</div>
+        <div class="radarReason">${esc(c.reason || '')}</div>
+        <div class="radarFoot"><div class="radarBadges">
+          ${c.school_match ? `<span class="radarBadge ${key==='priority'?'hot':''}">校表 #${c.school_index} · ${esc(c.school_level)}</span>` : '<span class="radarBadge gold">当前校表外</span>'}
+          ${c.is_new ? '<span class="radarBadge hot">新收录</span>' : ''}
+        </div>${c.url ? `<a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">官方通知 ↗</a>` : ''}</div>
+      </div>`).join('')}</div>`;
+  }).join('') || '<div class="emp">这轮没有发现值得收录的新竞赛。</div>';
+  const volHtml = radar.volunteers.length ? radar.volunteers.map(v => `
+    <div class="radarVol">
+      <div class="radarTitle">${esc(v.title)}</div>
+      <div class="radarInfo">${esc(v.date_text || '时间详见通知')}${v.location ? ' · ' + esc(v.location) : ''}</div>
+      ${v.when_text ? `<div class="radarReason">${esc(v.when_text)}</div>` : ''}
+      <div class="radarFoot"><div class="radarBadges">${v.is_new ? '<span class="radarBadge hot">新收录</span>' : ''}</div>
+      ${v.url ? `<a class="btn sm" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">招募详情 ↗</a>` : ''}</div>
+    </div>`).join('') : '<div class="emp">暂无进行中的志愿者招募。</div>';
+  return `<div class="radarGrid">
+    <div class="card"><h2>竞赛机会雷达</h2><div class="csub">自动发现，再按学校名单与班级方向筛选</div>
+      <div class="radarMeta">更新 ${esc((radar.generated_at || '').slice(0,10) || '待同步')} · 校表内外分开标注，具体加分以学院细则为准</div>${contestHtml}</div>
+    <div class="card"><h2>志愿者招募</h2><div class="csub">独立栏目，不参与竞赛名单匹配</div>${volHtml}</div>
   </div>`;
 }
 
@@ -1111,6 +1260,8 @@ function pageContests(){
   </div>
 
   <div class="banner">这里是<b>发布端</b>，不是展示端。同学看到的竞赛日历在名片页：<a href="./show.html#contests" target="_blank" rel="noopener" style="color:var(--red)">打开对外竞赛日历 ↗</a>。${totalSign ? `　全班已有 ${totalSign} 人次报名。` : ''}</div>
+
+  ${renderOpportunityRadar()}
 
   <div class="grid2">
     <div class="card"><h2>倒计时</h2><div class="csub">按报名截止排序 · 下面直接能看到谁报了、还缺什么角色</div>${rows}</div>
@@ -1255,7 +1406,7 @@ function renderModal(){
     body = `
       <div class="mb" style="margin-bottom:16px">
         <span class="ava" style="width:38px;height:38px;font-size:13px">${esc(mm.name.slice(-2))}</span>
-        <span><b style="font-size:16px">${esc(mm.name)}</b><div class="hintline">${esc(mm.sid || '学号待补')} · ${esc(mm.dorm||'')}${mm.phone ? ` · 📞 ${esc(mm.phone)}` : ''}</div></span>
+        <span><b style="font-size:16px">${esc(mm.name)}</b><div class="hintline">${esc(mm.sid || '学号待补')} · ${esc(mm.dorm||'')}${mm.phone ? ` · ${ico('phone')} ${esc(mm.phone)}` : ''}</div></span>
       </div>
       <div class="row wrap" style="gap:8px;margin-bottom:14px">
         <span class="tag">${esc(mm.sex||'')}</span>
@@ -1594,6 +1745,7 @@ document.addEventListener('keydown', function(e){
 (async function boot(){
   // 封面立刻出来，不等数据库；数据在背后并行拉，点哪个入口都不卡
   viewCover();
+  await loadRadar();
   try {
     await loadAll();
   } catch(e){
