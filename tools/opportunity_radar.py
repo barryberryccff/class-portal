@@ -284,11 +284,20 @@ def deadline_info(text, published):
     date_pattern = r"(?:(20\d{2})\s*[年./-]\s*)?(\d{1,2})\s*[月./-]\s*(\d{1,2})\s*日?"
     for group in (explicit_lines, registration_lines, generic_lines):
         candidates = []
+        range_pattern = date_pattern + r"\s*(?:-|—|–|~|～|至|到)\s*" + date_pattern
         for line in group:
+            line_candidates = []
             for match in re.finditer(date_pattern, line):
                 result = parse_date(match.group(1), match.group(2), match.group(3), published)
                 if result:
-                    candidates.append(result)
+                    line_candidates.append(result)
+            # “报名时间：开始日-截止日”应取区间终点，不能把开始日误标成截止日。
+            range_ends = []
+            for match in re.finditer(range_pattern, line):
+                result = parse_date(match.group(4), match.group(5), match.group(6), published)
+                if result:
+                    range_ends.append(result)
+            candidates.extend(range_ends or line_candidates)
         if not candidates:
             continue
         future = [d for d in candidates if d >= TODAY]
