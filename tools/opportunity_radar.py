@@ -281,7 +281,9 @@ def deadline_info(text, published):
             registration_lines.append(line)
         elif re.search(r"报名|参赛|征稿|征集|作品提交|招募", line):
             generic_lines.append(line[:180])
-    date_pattern = r"(?:(20\d{2})\s*[年./-]\s*)?(\d{1,2})\s*[月./-]\s*(\d{1,2})\s*日?"
+    # 日期前后必须是非数字边界：避免 "2027.1-2027.6"（年月区间）被截成 "1-20"，
+    # 也避免电话/ISSN 里的数字串被误读成日期。
+    date_pattern = r"(?<!\d)(?:(20\d{2})\s*[年./-]\s*)?(\d{1,2})\s*[月./-]\s*(\d{1,2})\s*日?(?!\d)"
     for group in (explicit_lines, registration_lines, generic_lines):
         candidates = []
         range_pattern = date_pattern + r"\s*(?:-|—|–|~|～|至|到)\s*" + date_pattern

@@ -1,6 +1,6 @@
 /* 自动生成：班级竞赛与志愿者机会雷达。 */
 window.__RADAR = {
- "generated_at": "2026-12-21T21:51:46+08:00",
+ "generated_at": "2026-12-28T08:10:15+08:00",
  "contests": [
   {
    "id": "r24275",
@@ -16,7 +16,7 @@ window.__RADAR = {
    "reg_end": "2027-04-01",
    "date_text": "报名截止 2027-04-01",
    "url": "http://www.robo-maker.org/dszq/",
-   "is_new": true
+   "is_new": false
   },
   {
    "id": "r24182",
@@ -51,6 +51,22 @@ window.__RADAR = {
    "is_new": false
   },
   {
+   "id": "r24286",
+   "name": "关于举办第19届全国大学生广告艺术大赛的通知",
+   "category": "school",
+   "school_match": true,
+   "school_index": 12,
+   "school_name": "全国大学生广告艺术大赛",
+   "school_level": "一级",
+   "fit": "low",
+   "reason": "在学校名单内，但与电气国际班当前专业主线关联较弱。",
+   "published_at": "2026-12-23",
+   "reg_end": "",
+   "date_text": "时间详见通知",
+   "url": "https://www.sun-ada.net/",
+   "is_new": true
+  },
+  {
    "id": "r24228",
    "name": "第三届青年绿色科技创新大赛！",
    "category": "personal",
@@ -65,22 +81,6 @@ window.__RADAR = {
    "date_text": "报名截止 2027-01-31",
    "url": "http://lvchuang.china.com",
    "is_new": false
-  },
-  {
-   "id": "r23981",
-   "name": "2026年第六届“应急科普华夏行”大学生网络与信息安全专题竞赛",
-   "category": "personal",
-   "school_match": false,
-   "school_index": null,
-   "school_name": "",
-   "school_level": "",
-   "fit": "high",
-   "reason": "不在当前学校 81 项名单内；技术方向契合，适合个人能力与项目经历积累。",
-   "published_at": "2026-11-27",
-   "reg_end": "",
-   "date_text": "时间详见通知",
-   "url": "http://wangluo.52jingsai.com/w/3506?reg=5963",
-   "is_new": true
   },
   {
    "id": "r24240",
@@ -99,22 +99,6 @@ window.__RADAR = {
    "is_new": false
   },
   {
-   "id": "r23522",
-   "name": "2026年第五届创研杯大学生英语写作竞赛（秋季赛）",
-   "category": "personal",
-   "school_match": false,
-   "school_index": null,
-   "school_name": "",
-   "school_level": "",
-   "fit": "medium",
-   "reason": "不在当前学校 81 项名单内；可锻炼英语能力，适合作为个人发展选择。",
-   "published_at": "2026-12-08",
-   "reg_end": "2026-12-25",
-   "date_text": "报名截止 2026-12-25",
-   "url": "http://cycupzt.52jingsai.com/?reg=147",
-   "is_new": false
-  },
-  {
    "id": "r24142",
    "name": "2026年第五届大学生英语翻译能力竞赛（秋季赛）",
    "category": "personal",
@@ -124,10 +108,42 @@ window.__RADAR = {
    "school_level": "",
    "fit": "medium",
    "reason": "不在当前学校 81 项名单内；可锻炼英语能力，适合作为个人发展选择。",
-   "published_at": "2026-12-17",
+   "published_at": "2026-12-23",
    "reg_end": "2026-12-31",
    "date_text": "报名截止 2026-12-31",
    "url": "http://www.ncetac.com/index/Index/index.html?pid=6527",
+   "is_new": false
+  },
+  {
+   "id": "r23914",
+   "name": "2026年第八届全国高校创新英语挑战赛（NCIECC）英语词汇赛",
+   "category": "personal",
+   "school_match": false,
+   "school_index": null,
+   "school_name": "",
+   "school_level": "",
+   "fit": "medium",
+   "reason": "不在当前学校 81 项名单内；可锻炼英语能力，适合作为个人发展选择。",
+   "published_at": "2026-11-06",
+   "reg_end": "2027-01-14",
+   "date_text": "报名截止 2027-01-14",
+   "url": "http://www.nciecc.com/reg-764.html?ctype=3",
+   "is_new": false
+  },
+  {
+   "id": "r24267",
+   "name": "2027年全国大学生英语竞赛",
+   "category": "personal",
+   "school_match": false,
+   "school_index": null,
+   "school_name": "",
+   "school_level": "",
+   "fit": "medium",
+   "reason": "不在当前学校 81 项名单内；可锻炼英语能力，适合作为个人发展选择。",
+   "published_at": "2026-12-15",
+   "reg_end": "2027-03-15",
+   "date_text": "报名截止 2027-03-15",
+   "url": "",
    "is_new": false
   }
  ],
@@ -163,7 +179,7 @@ window.__RADAR = {
    "location": "",
    "when_text": "",
    "url": "https://www.52jingsai.com/article-24284-1.html",
-   "is_new": true
+   "is_new": false
   },
   {
    "id": "r24283",
@@ -174,7 +190,7 @@ window.__RADAR = {
    "location": "梅赛德斯-奔驰文化中心（浦东新区世博大道 1200 号，具体集合时间、地点以负责人通知为准）",
    "when_text": "12 月 31 日（周四）19:30",
    "url": "https://www.52jingsai.com/article-24283-1.html",
-   "is_new": true
+   "is_new": false
   },
   {
    "id": "r24282",
@@ -185,7 +201,7 @@ window.__RADAR = {
    "location": "",
    "when_text": "",
    "url": "https://www.52jingsai.com/article-24282-1.html",
-   "is_new": true
+   "is_new": false
   },
   {
    "id": "r24281",
@@ -196,17 +212,17 @@ window.__RADAR = {
    "location": "福州海峡奥体中心体育场",
    "when_text": "2026年12月26日 14：00-22：30（具体时间以通知为主）",
    "url": "https://www.52jingsai.com/article-24281-1.html",
-   "is_new": true
+   "is_new": false
   },
   {
-   "id": "r24279",
-   "title": "浙江卫视跨年演唱会志愿者招募",
-   "published_at": "2026-12-19",
+   "id": "r24289",
+   "title": "王源2026『宇宙无敌超级大狂欢』巡回演唱会跨年站工作岗招募",
+   "published_at": "2026-12-24",
    "reg_end": "",
    "date_text": "时间详见通知",
-   "location": "衢州 | 衢州体育中心",
-   "when_text": "2026年12月31日",
-   "url": "https://www.52jingsai.com/article-24279-1.html",
+   "location": "广东清远市体育中心体育场",
+   "when_text": "2026年12月31-1月2日",
+   "url": "https://www.52jingsai.com/article-24289-1.html",
    "is_new": true
   }
  ]
